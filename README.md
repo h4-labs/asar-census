@@ -33,6 +33,15 @@
 ## Install
 
 ```bash
+# Homebrew (macOS / Linux)
+brew tap h4-labs/tap
+brew install asar-census
+
+# Scoop (Windows)
+scoop bucket add h4-labs https://github.com/h4-labs/scoop-bucket
+scoop install h4-labs/asar-census
+
+# Go
 go install github.com/h4-labs/asar-census/cmd/asar-census@latest
 ```
 
