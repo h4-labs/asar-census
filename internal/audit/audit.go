@@ -1,0 +1,379 @@
+package audit
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/h4-labs/asar-census/internal/asar"
+	"github.com/h4-labs/asar-census/internal/fuses"
+)
+
+// Finding describes a single deterministic Electron fuse or ASAR security issue.
+type Finding struct {
+	RuleID      string `json:"ruleId"`
+	CWE         string `json:"cwe,omitempty"`
+	Severity    string `json:"severity"` // CRITICAL | HIGH | MEDIUM | LOW
+	Target      string `json:"target"`
+	Location    string `json:"location,omitempty"`
+	Title       string `json:"title"`
+	Detail      string `json:"detail"`
+	Remediation string `json:"remediation,omitempty"`
+}
+
+// AppReport aggregates fuse wire state, ASAR inventory, and findings for one Electron install.
+type AppReport struct {
+	GeneratedAt   string            `json:"generatedAt"`
+	Target        string            `json:"target"`
+	BinaryPath    string            `json:"binaryPath,omitempty"`
+	AsarPath      string            `json:"asarPath,omitempty"`
+	Fuses         *fuses.FuseReport `json:"fuses,omitempty"`
+	AsarFiles     int               `json:"asarFiles"`
+	UnpackedFiles int               `json:"unpackedFiles"`
+	Findings      []Finding         `json:"findings"`
+	CriticalCount int               `json:"criticalCount"`
+	HighCount     int               `json:"highCount"`
+	MediumCount   int               `json:"mediumCount"`
+	LowCount      int               `json:"lowCount"`
+}
+
+func (r *AppReport) add(f Finding) {
+	r.Findings = append(r.Findings, f)
+	switch strings.ToUpper(f.Severity) {
+	case "CRITICAL":
+		r.CriticalCount++
+	case "HIGH":
+		r.HighCount++
+	case "MEDIUM":
+		r.MediumCount++
+	default:
+		r.LowCount++
+	}
+}
+
+var (
+	reNodeIntegration = regexp.MustCompile(`(?i)\bnodeIntegration(?:InWorker|InSubFrames)?\s*:\s*true\b`)
+	reContextIsoFalse = regexp.MustCompile(`(?i)\bcontextIsolation\s*:\s*false\b`)
+	reSandboxFalse    = regexp.MustCompile(`(?i)\bsandbox\s*:\s*false\b`)
+	reWebSecFalse     = regexp.MustCompile(`(?i)\b(?:webSecurity\s*:\s*false|allowRunningInsecureContent\s*:\s*true)\b`)
+	reOpenExternal    = regexp.MustCompile(`shell\.openExternal\s*\(`)
+	reUnsafeExpose    = regexp.MustCompile(`contextBridge\.exposeInMainWorld\s*\([^)]*\b(?:ipcRenderer|child_process|require)\b`)
+	reSecrets         = []*regexp.Regexp{
+		regexp.MustCompile(`sk-[A-Za-z0-9_\-]{20,}`),
+		regexp.MustCompile(`ghp_[A-Za-z0-9]{20,}`),
+		regexp.MustCompile(`AKIA[0-9A-Z]{16}`),
+		regexp.MustCompile(`AIza[0-9A-Za-z_\-]{35}`),
+		regexp.MustCompile(`xox[baprs]-[0-9A-Za-z\-]{16,}`),
+	}
+)
+
+// EvaluateFuses converts decoded Electron fuse state and version into deterministic findings.
+func EvaluateFuses(rep *AppReport, fr fuses.FuseReport) {
+	rep.Fuses = &fr
+	if fr.ElectronVersion != "" && fuses.IsVulnerableToCVE202670597(fr.ElectronVersion) {
+		rep.add(Finding{
+			RuleID:      "FUSE-CVE-2026-70597",
+			CWE:         "CWE-362",
+			Severity:    "HIGH",
+			Target:      fr.BinaryPath,
+			Title:       "Outdated Electron Runtime (< 39.8.8 / 40.9.0 / 41.2.1)",
+			Detail:      "detected Electron/" + fr.ElectronVersion + ", prior to the PID-recycling fuse bypass fixes",
+			Remediation: "Upgrade Electron to >= 39.8.8, >= 40.9.0, or >= 41.2.1.",
+		})
+	}
+	if !fr.Found {
+		return
+	}
+	get := func(name string) fuses.FuseState { return fr.ByName[name] }
+
+	if get("RunAsNode") == fuses.StateEnable {
+		rep.add(Finding{
+			RuleID:      "FUSE-001",
+			CWE:         "CWE-250",
+			Severity:    "HIGH",
+			Target:      fr.BinaryPath,
+			Title:       "RunAsNode Fuse Enabled (ELECTRON_RUN_AS_NODE)",
+			Detail:      "RunAsNode is ENABLED, allowing arbitrary Node.js execution inheriting OS entitlements/TCC/Keychain access",
+			Remediation: "Flip FuseV1Options.RunAsNode to false at build time.",
+		})
+	}
+	if get("EnableNodeOptionsEnvironmentVariable") == fuses.StateEnable {
+		rep.add(Finding{
+			RuleID:      "FUSE-002",
+			CWE:         "CWE-426",
+			Severity:    "HIGH",
+			Target:      fr.BinaryPath,
+			Title:       "EnableNodeOptionsEnvironmentVariable Fuse Enabled",
+			Detail:      "NODE_OPTIONS injection is permitted during process startup",
+			Remediation: "Flip FuseV1Options.EnableNodeOptionsEnvironmentVariable to false.",
+		})
+	}
+	if get("EnableNodeCliInspectArguments") == fuses.StateEnable {
+		rep.add(Finding{
+			RuleID:      "FUSE-003",
+			CWE:         "CWE-489",
+			Severity:    "HIGH",
+			Target:      fr.BinaryPath,
+			Title:       "EnableNodeCliInspectArguments Fuse Enabled",
+			Detail:      "--inspect / --inspect-brk debugging flags remain enabled in the packaged binary",
+			Remediation: "Flip FuseV1Options.EnableNodeCliInspectArguments to false.",
+		})
+	}
+	if get("EnableEmbeddedAsarIntegrityValidation") == fuses.StateEnable && get("OnlyLoadAppFromAsar") != fuses.StateEnable {
+		rep.add(Finding{
+			RuleID:      "FUSE-004",
+			CWE:         "CWE-345",
+			Severity:    "CRITICAL",
+			Target:      fr.BinaryPath,
+			Title:       "ASAR Integrity Bypass (OnlyLoadAppFromAsar Disabled)",
+			Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED while OnlyLoadAppFromAsar is NOT enabled, allowing an unpacked app/ directory to bypass integrity checks",
+			Remediation: "Enable FuseV1Options.OnlyLoadAppFromAsar alongside EnableEmbeddedAsarIntegrityValidation.",
+		})
+	}
+	if get("EnableCookieEncryption") == fuses.StateDisable {
+		rep.add(Finding{
+			RuleID:      "FUSE-005",
+			CWE:         "CWE-312",
+			Severity:    "MEDIUM",
+			Target:      fr.BinaryPath,
+			Title:       "Cookie Encryption Fuse Disabled",
+			Detail:      "EnableCookieEncryption is DISABLED; session cookies are not OS-keystore encrypted at rest",
+			Remediation: "Flip FuseV1Options.EnableCookieEncryption to true.",
+		})
+	}
+	if get("GrantFileProtocolExtraPrivileges") == fuses.StateEnable {
+		rep.add(Finding{
+			RuleID:      "FUSE-006",
+			CWE:         "CWE-732",
+			Severity:    "MEDIUM",
+			Target:      fr.BinaryPath,
+			Title:       "GrantFileProtocolExtraPrivileges Fuse Enabled",
+			Detail:      "file:// pages receive elevated cross-origin/filesystem privileges",
+			Remediation: "Flip FuseV1Options.GrantFileProtocolExtraPrivileges to false unless strictly required.",
+		})
+	}
+	if get("EnableEmbeddedAsarIntegrityValidation") == fuses.StateDisable {
+		rep.add(Finding{
+			RuleID:      "FUSE-007",
+			CWE:         "CWE-345",
+			Severity:    "LOW",
+			Target:      fr.BinaryPath,
+			Title:       "Embedded ASAR Integrity Validation Disabled",
+			Detail:      "packaged app.asar can be modified on disk without signature/hash rejection at launch",
+			Remediation: "Enable EnableEmbeddedAsarIntegrityValidation and OnlyLoadAppFromAsar.",
+		})
+	}
+}
+
+// AuditSourceBytes runs deterministic static security checks over a single JS/TS/JSON file
+// without ever leaking raw matched secrets into finding details.
+func AuditSourceBytes(rep *AppReport, location string, content []byte) {
+	if len(content) == 0 {
+		return
+	}
+	src := string(content)
+	if reNodeIntegration.MatchString(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-001",
+			CWE:         "CWE-94",
+			Severity:    "CRITICAL",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "nodeIntegration Enabled in Renderer",
+			Detail:      "renderer process has direct Node.js integration enabled, escalating XSS to OS command execution",
+			Remediation: "Set nodeIntegration: false and expose minimal IPC methods via preload + contextBridge.",
+		})
+	}
+	if reContextIsoFalse.MatchString(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-002",
+			CWE:         "CWE-94",
+			Severity:    "CRITICAL",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "contextIsolation Disabled",
+			Detail:      "preload scripts share global JS prototypes with untrusted renderer content",
+			Remediation: "Set contextIsolation: true (Electron default).",
+		})
+	}
+	if reSandboxFalse.MatchString(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-003",
+			CWE:         "CWE-265",
+			Severity:    "HIGH",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "Renderer Sandbox Disabled",
+			Detail:      "BrowserWindow explicitly sets sandbox: false",
+			Remediation: "Remove sandbox: false or set sandbox: true.",
+		})
+	}
+	if reWebSecFalse.MatchString(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-004",
+			CWE:         "CWE-346",
+			Severity:    "HIGH",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "Same-Origin Policy or Mixed-Content Protections Disabled",
+			Detail:      "webSecurity: false or allowRunningInsecureContent: true weakens renderer origin isolation",
+			Remediation: "Keep webSecurity: true and allowRunningInsecureContent: false.",
+		})
+	}
+	if reOpenExternal.MatchString(src) && !strings.Contains(src, "https:") && !strings.Contains(src, "protocol") {
+		rep.add(Finding{
+			RuleID:      "ASAR-005",
+			CWE:         "CWE-78",
+			Severity:    "HIGH",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "Unvalidated shell.openExternal Call",
+			Detail:      "shell.openExternal() appears without an apparent https:/protocol allowlist check in the same module",
+			Remediation: "Parse with new URL() and allow only https: (or vetted http:) before calling shell.openExternal().",
+		})
+	}
+	if reUnsafeExpose.MatchString(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-006",
+			CWE:         "CWE-749",
+			Severity:    "MEDIUM",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "Overbroad contextBridge Exposure",
+			Detail:      "contextBridge.exposeInMainWorld references raw ipcRenderer, child_process, or require",
+			Remediation: "Expose narrow, validated per-action wrappers instead of raw IPC/Node primitives.",
+		})
+	}
+	for _, re := range reSecrets {
+		if m := re.FindString(src); m != "" {
+			prefix := m
+			if len(prefix) > 6 {
+				prefix = prefix[:6]
+			}
+			rep.add(Finding{
+				RuleID:      "ASAR-007",
+				CWE:         "CWE-798",
+				Severity:    "HIGH",
+				Target:      rep.Target,
+				Location:    location,
+				Title:       "Hardcoded Credential Pattern in Packaged App",
+				Detail:      "detected hardcoded credential matching prefix " + prefix + "...[REDACTED]",
+				Remediation: "Remove secrets from client bundles and broker API calls through a backend service.",
+			})
+			break
+		}
+	}
+}
+
+func isScannableFile(p string) bool {
+	ext := strings.ToLower(filepath.Ext(p))
+	switch ext {
+	case ".js", ".mjs", ".cjs", ".ts", ".json":
+		return !strings.Contains(p, "node_modules/")
+	default:
+		return false
+	}
+}
+
+// AuditAsar audits all first-party JS/TS/JSON entries inside an open Archive.
+func AuditAsar(rep *AppReport, a *asar.Archive) {
+	rep.AsarPath = a.Path
+	rep.AsarFiles = len(a.Entries)
+	rep.UnpackedFiles = a.UnpackedN
+	for _, e := range a.Entries {
+		if e.Unpacked || !isScannableFile(e.Path) || e.Size == 0 {
+			continue
+		}
+		data, err := a.ReadFile(e, 2<<20)
+		if err != nil {
+			continue
+		}
+		AuditSourceBytes(rep, e.Path, data)
+	}
+}
+
+// ScanTarget audits a single Electron binary, app.asar file, or installation directory.
+func ScanTarget(target string) (*AppReport, error) {
+	rep := &AppReport{
+		GeneratedAt: time.Now().UTC().Format(time.RFC3339),
+		Target:      target,
+		Findings:    []Finding{},
+	}
+	st, err := os.Stat(target)
+	if err != nil {
+		return nil, err
+	}
+	if !st.IsDir() {
+		if strings.EqualFold(filepath.Ext(target), ".asar") {
+			a, err := asar.Open(target)
+			if err != nil {
+				return nil, err
+			}
+			defer a.Close()
+			AuditAsar(rep, a)
+			checkSiblingUnpackedAppDir(rep, target)
+			return rep, nil
+		}
+		fr, err := fuses.ScanFile(target)
+		if err != nil {
+			return nil, err
+		}
+		rep.BinaryPath = target
+		EvaluateFuses(rep, fr)
+		return rep, nil
+	}
+
+	// Directory mode: inspect candidate app.asar files and top-level/macOS binaries.
+	var asarPaths []string
+	var binPaths []string
+	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
+		if werr != nil || d.IsDir() {
+			return nil
+		}
+		name := strings.ToLower(d.Name())
+		if name == "app.asar" {
+			asarPaths = append(asarPaths, p)
+			return nil
+		}
+		if info, ierr := d.Info(); ierr == nil && info.Size() >= 1<<20 {
+			if strings.HasSuffix(name, ".exe") || strings.Contains(p, filepath.Join("Contents", "MacOS")) || (info.Mode()&0o111 != 0 && filepath.Ext(name) == "") {
+				binPaths = append(binPaths, p)
+			}
+		}
+		return nil
+	})
+	for _, bp := range binPaths {
+		if fr, err := fuses.ScanFile(bp); err == nil && (fr.Found || fr.ElectronVersion != "") {
+			rep.BinaryPath = bp
+			EvaluateFuses(rep, fr)
+			break
+		}
+	}
+	for _, ap := range asarPaths {
+		if a, err := asar.Open(ap); err == nil {
+			AuditAsar(rep, a)
+			_ = a.Close()
+			checkSiblingUnpackedAppDir(rep, ap)
+			break
+		}
+	}
+	return rep, nil
+}
+
+func checkSiblingUnpackedAppDir(rep *AppReport, asarPath string) {
+	appDir := filepath.Join(filepath.Dir(asarPath), "app")
+	if st, err := os.Stat(appDir); err == nil && st.IsDir() {
+		rep.add(Finding{
+			RuleID:      "ASAR-008",
+			CWE:         "CWE-345",
+			Severity:    "MEDIUM",
+			Target:      appDir,
+			Location:    appDir,
+			Title:       "Unpacked app/ Directory Alongside app.asar",
+			Detail:      "an unpacked app/ directory sits next to app.asar; unless OnlyLoadAppFromAsar is enabled, Electron loads it first",
+			Remediation: "Remove stray app/ directories and enforce OnlyLoadAppFromAsar.",
+		})
+	}
+}
