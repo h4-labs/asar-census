@@ -222,7 +222,7 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			Remediation: "Keep webSecurity: true and allowRunningInsecureContent: false.",
 		})
 	}
-	if reOpenExternal.MatchString(src) && !strings.Contains(src, "https:") && !strings.Contains(src, "protocol") {
+	if reOpenExternal.MatchString(src) && hasUnvalidatedOpenExternal(src) {
 		rep.add(Finding{
 			RuleID:      "ASAR-005",
 			CWE:         "CWE-78",
@@ -230,7 +230,7 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			Target:      rep.Target,
 			Location:    location,
 			Title:       "Unvalidated shell.openExternal Call",
-			Detail:      "shell.openExternal() appears without an apparent https:/protocol allowlist check in the same module",
+			Detail:      "shell.openExternal() appears without an apparent https:/protocol allowlist check near the call site",
 			Remediation: "Parse with new URL() and allow only https: (or vetted http:) before calling shell.openExternal().",
 		})
 	}
@@ -265,13 +265,65 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			break
 		}
 	}
+	if strings.EqualFold(filepath.Base(location), "package.json") && hasTraversalMain(src) {
+		rep.add(Finding{
+			RuleID:      "ASAR-010",
+			CWE:         "CWE-22",
+			Severity:    "HIGH",
+			Target:      rep.Target,
+			Location:    location,
+			Title:       "ASAR package.json main Escapes Archive Root",
+			Detail:      "package.json declares a main entrypoint containing parent-directory traversal (..)",
+			Remediation: "Set package.json main to a normalized relative path inside app.asar.",
+		})
+	}
+}
+
+func hasUnvalidatedOpenExternal(src string) bool {
+	const window = 240
+	locs := reOpenExternal.FindAllStringIndex(src, -1)
+	for _, loc := range locs {
+		start := loc[0] - window
+		if start < 0 {
+			start = 0
+		}
+		end := loc[1] + window
+		if end > len(src) {
+			end = len(src)
+		}
+		ctx := strings.ToLower(src[start:end])
+		if !strings.Contains(ctx, "https:") && !strings.Contains(ctx, "protocol") && !strings.Contains(ctx, "new url(") {
+			return true
+		}
+	}
+	return false
+}
+
+var rePkgMain = regexp.MustCompile(`"main"\s*:\s*"([^"]+)"`)
+
+func hasTraversalMain(src string) bool {
+	m := rePkgMain.FindStringSubmatch(src)
+	if len(m) < 2 {
+		return false
+	}
+	norm := strings.ReplaceAll(m[1], "\\", "/")
+	for _, seg := range strings.Split(norm, "/") {
+		if seg == ".." {
+			return true
+		}
+	}
+	return false
 }
 
 func isScannableFile(p string) bool {
-	ext := strings.ToLower(filepath.Ext(p))
+	norm := strings.ReplaceAll(p, "\\", "/")
+	if strings.HasPrefix(norm, "node_modules/") || strings.Contains(norm, "/node_modules/") {
+		return false
+	}
+	ext := strings.ToLower(filepath.Ext(norm))
 	switch ext {
 	case ".js", ".mjs", ".cjs", ".ts", ".json":
-		return !strings.Contains(p, "node_modules/")
+		return true
 	default:
 		return false
 	}
@@ -328,6 +380,7 @@ func ScanTarget(target string) (*AppReport, error) {
 	// Directory mode: inspect candidate app.asar files and top-level/macOS binaries.
 	var asarPaths []string
 	var binPaths []string
+	var plistPaths []string
 	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
 		if werr != nil || d.IsDir() {
 			return nil
@@ -335,6 +388,10 @@ func ScanTarget(target string) (*AppReport, error) {
 		name := strings.ToLower(d.Name())
 		if name == "app.asar" {
 			asarPaths = append(asarPaths, p)
+			return nil
+		}
+		if name == "info.plist" && strings.Contains(strings.ReplaceAll(p, "\\", "/"), "Contents/Info.plist") {
+			plistPaths = append(plistPaths, p)
 			return nil
 		}
 		if info, ierr := d.Info(); ierr == nil && info.Size() >= 1<<20 {
@@ -359,7 +416,37 @@ func ScanTarget(target string) (*AppReport, error) {
 			break
 		}
 	}
+	if rep.Fuses != nil && rep.Fuses.Found && rep.Fuses.ByName["EnableEmbeddedAsarIntegrityValidation"] == fuses.StateEnable {
+		checkMacOSInfoPlistIntegrity(rep, plistPaths)
+	}
 	return rep, nil
+}
+
+func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
+	if len(plistPaths) == 0 {
+		return
+	}
+	p := plistPaths[0]
+	st, err := os.Stat(p)
+	if err != nil || st.Size() > 1<<20 {
+		return
+	}
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return
+	}
+	if !strings.Contains(string(b), "ElectronAsarIntegrity") {
+		rep.add(Finding{
+			RuleID:      "ASAR-009",
+			CWE:         "CWE-345",
+			Severity:    "HIGH",
+			Target:      p,
+			Location:    p,
+			Title:       "Missing ElectronAsarIntegrity in macOS Info.plist",
+			Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED but Contents/Info.plist lacks ElectronAsarIntegrity header hash entries",
+			Remediation: "Populate ElectronAsarIntegrity in Contents/Info.plist during signing/packaging.",
+		})
+	}
 }
 
 func checkSiblingUnpackedAppDir(rep *AppReport, asarPath string) {

@@ -25,10 +25,12 @@
   - `ASAR-002` (`CRITICAL`): `contextIsolation: false`
   - `ASAR-003` (`HIGH`): `sandbox: false`
   - `ASAR-004` (`HIGH`): `webSecurity: false` / `allowRunningInsecureContent: true`
-  - `ASAR-005` (`HIGH`): `shell.openExternal()` without apparent `https:`/protocol guard
+  - `ASAR-005` (`HIGH`): `shell.openExternal()` without an apparent `https:`/protocol/`new URL(` guard within ±240 bytes of the call site
   - `ASAR-006` (`MEDIUM`): overbroad `contextBridge.exposeInMainWorld` (`ipcRenderer`/`require`/`child_process`)
   - `ASAR-007` (`HIGH`): hardcoded credential patterns (deterministically redacted — never prints raw values)
   - `ASAR-008` (`MEDIUM`): stray unpacked `app/` directory alongside `app.asar`
+  - `ASAR-009` (`HIGH`): macOS `Contents/Info.plist` missing `ElectronAsarIntegrity` when `EnableEmbeddedAsarIntegrityValidation` is enabled
+  - `ASAR-010` (`HIGH`): `package.json` `main` entrypoint containing parent-directory traversal (`..`)
 
 ## Install
 

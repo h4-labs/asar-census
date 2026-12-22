@@ -61,4 +61,35 @@ func TestCLIDemoScanCensusAndSARIF(t *testing.T) {
 	if rc := run([]string{"census", root}, &out, &errBuf); rc != 0 || !strings.Contains(out.String(), "AcmeApp") || !strings.Contains(out.String(), "40.1.0") {
 		t.Fatalf("census failed: rc=%d out=%q err=%q", rc, out.String(), errBuf.String())
 	}
+
+	// JSON census + output file + invalid formats/args coverage
+	jsonOut := filepath.Join(t.TempDir(), "census.json")
+	out.Reset()
+	if rc := run([]string{"census", "--format", "json", "--out", jsonOut, root}, &out, &errBuf); rc != 0 {
+		t.Fatalf("census json failed: rc=%d err=%s", rc, errBuf.String())
+	}
+	if rc := run([]string{"census", "--format", "bogus", root}, &out, &errBuf); rc != 2 {
+		t.Fatalf("expected rc=2 for bogus census format, got %d", rc)
+	}
+	if rc := run([]string{"scan", "--format", "json", "--fail-on", "none", appDir}, &out, &errBuf); rc != 0 {
+		t.Fatalf("expected rc=0 with --fail-on none, got %d", rc)
+	}
+	if rc := run([]string{"scan", "--format", "markdown", "--fail-on", "medium", appDir}, &out, &errBuf); rc != 1 {
+		t.Fatalf("expected rc=1 with --fail-on medium, got %d", rc)
+	}
+	if rc := run([]string{"scan", "--format", "bogus", appDir}, &out, &errBuf); rc != 2 {
+		t.Fatalf("expected rc=2 for bogus scan format, got %d", rc)
+	}
+	if rc := run([]string{"scan"}, &out, &errBuf); rc != 2 {
+		t.Fatalf("expected rc=2 for missing scan arg, got %d", rc)
+	}
+	if rc := run([]string{"help"}, &out, &errBuf); rc != 0 {
+		t.Fatalf("expected rc=0 for help, got %d", rc)
+	}
+	if rc := run([]string{}, &out, &errBuf); rc != 2 {
+		t.Fatalf("expected rc=2 for empty args, got %d", rc)
+	}
+	if rc := run([]string{"unknown"}, &out, &errBuf); rc != 2 {
+		t.Fatalf("expected rc=2 for unknown subcommand, got %d", rc)
+	}
 }
