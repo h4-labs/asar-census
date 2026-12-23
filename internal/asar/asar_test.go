@@ -8,8 +8,8 @@ import (
 
 func TestBuildOpenAndReadRoundTrip(t *testing.T) {
 	raw, err := Build(map[string][]byte{
-		"package.json":  []byte(`{"name":"demo-electron","main":"main.js"}`),
-		"src/main.js":   []byte(`console.log("hello");`),
+		"package.json":   []byte(`{"name":"demo-electron","main":"main.js"}`),
+		"src/main.js":    []byte(`console.log("hello");`),
 		"src/preload.js": []byte(`const { contextBridge } = require('electron');`),
 	})
 	if err != nil {

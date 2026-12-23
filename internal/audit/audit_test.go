@@ -42,7 +42,7 @@ func TestAuditAsarDetectsIssuesAndRedactsSecrets(t *testing.T) {
 			shell.openExternal(userInput);
 			const tok = "` + canary + `";
 		`),
-		"preload.js": []byte(`contextBridge.exposeInMainWorld('api', { ipcRenderer });`),
+		"preload.js":                    []byte(`contextBridge.exposeInMainWorld('api', { ipcRenderer });`),
 		"node_modules/ignored/index.js": []byte(`const x = { nodeIntegration: true };`),
 	})
 	if err != nil {
