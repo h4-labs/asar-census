@@ -63,6 +63,21 @@ asar-census scan --format sarif --out electron.sarif /path/to/App
 asar-census census /path/to/Applications
 ```
 
+## GitHub Actions
+
+```yaml
+- uses: actions/checkout@v4
+- uses: h4-labs/asar-census@v0.2.1
+  with:
+    path: "./dist/MyApp"
+    format: sarif
+    output: asar-census.sarif
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: asar-census.sarif
+```
+
 ## Honest Limits
 
 - Static heuristic checks (`ASAR-005`, `ASAR-006`, `ASAR-007`) cannot replace dynamic IPC testing or manual review of heavily obfuscated bundles.

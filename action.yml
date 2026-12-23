@@ -1,0 +1,45 @@
+name: asar-census audit
+description: Zero-dependency Electron fuse wire and app.asar security auditor (SARIF 2.1.0, Markdown, or JSON)
+
+inputs:
+  path:
+    description: Target Electron binary, app.asar archive, or installation directory
+    required: true
+  mode:
+    description: Subcommand to run (scan or census)
+    required: false
+    default: "scan"
+  format:
+    description: Output format (markdown, json, sarif)
+    required: false
+    default: "sarif"
+  output:
+    description: Output file path
+    required: false
+    default: "asar-census.sarif"
+
+outputs:
+  report-file:
+    description: Path to generated report file
+    value: ${{ inputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Go
+      uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+      with:
+        go-version-file: ${{ github.action_path }}/go.mod
+
+    - name: Build asar-census CLI
+      shell: bash
+      run: |
+        go -C "${{ github.action_path }}" build -o "${RUNNER_TEMP}/asar-census" ./cmd/asar-census
+
+    - name: Run asar-census
+      shell: bash
+      run: |
+        "${RUNNER_TEMP}/asar-census" "${{ inputs.mode }}" \
+          --format "${{ inputs.format }}" \
+          --out "${{ inputs.output }}" \
+          "${{ inputs.path }}"

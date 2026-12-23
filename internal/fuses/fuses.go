@@ -57,7 +57,25 @@ var fuseV1Names = []string{
 	"WasmTrapHandlers",
 }
 
-var reElectronVer = regexp.MustCompile(`Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
+var (
+	reElectronVer   = regexp.MustCompile(`Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
+	reElectronUA    = regexp.MustCompile(`Chrome/\d{1,3}\.\d+\.\d+\.\d+\s+Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
+)
+
+func detectElectronVersion(data []byte) (ver string, fromUA bool) {
+	if m := reElectronUA.FindSubmatch(data); len(m) == 2 {
+		return string(m[1]), true
+	}
+	for _, m := range reElectronVer.FindAllSubmatch(data, 16) {
+		if len(m) == 2 {
+			parts := strings.Split(string(m[1]), ".")
+			if maj, err := strconv.Atoi(parts[0]); err == nil && maj >= 1 {
+				return string(m[1]), false
+			}
+		}
+	}
+	return "", false
+}
 
 // DecodeWire decodes the fuse wire immediately following Sentinel.
 func DecodeWire(after []byte) (wireVersion, wireLen int, fuses []FuseInfo, byName map[string]FuseState, ok bool) {
@@ -109,8 +127,8 @@ func ScanBytes(name string, data []byte) FuseReport {
 			rep.ByName = byName
 		}
 	}
-	if m := reElectronVer.FindSubmatch(data); len(m) == 2 {
-		rep.ElectronVersion = string(m[1])
+	if ver, _ := detectElectronVersion(data); ver != "" {
+		rep.ElectronVersion = ver
 	}
 	return rep
 }
@@ -130,6 +148,7 @@ func ScanFile(path string) (FuseReport, error) {
 	buf := make([]byte, chunkSize+overlap)
 	var baseOffset int64
 	carry := 0
+	verFromUA := false
 
 	for {
 		n, rerr := f.Read(buf[carry : carry+chunkSize])
@@ -149,12 +168,13 @@ func ScanFile(path string) (FuseReport, error) {
 					}
 				}
 			}
-			if rep.ElectronVersion == "" {
-				if m := reElectronVer.FindSubmatch(window); len(m) == 2 {
-					rep.ElectronVersion = string(m[1])
+			if !verFromUA {
+				if ver, isUA := detectElectronVersion(window); ver != "" && (isUA || rep.ElectronVersion == "") {
+					rep.ElectronVersion = ver
+					verFromUA = isUA
 				}
 			}
-			if rep.Found && rep.ElectronVersion != "" {
+			if rep.Found && verFromUA {
 				return rep, nil
 			}
 		}
