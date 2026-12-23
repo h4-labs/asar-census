@@ -1,6 +1,8 @@
 package audit
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -22,6 +24,7 @@ type Finding struct {
 	Title       string `json:"title"`
 	Detail      string `json:"detail"`
 	Remediation string `json:"remediation,omitempty"`
+	Fingerprint string `json:"fingerprint,omitempty"`
 }
 
 // AppReport aggregates fuse wire state, ASAR inventory, and findings for one Electron install.
@@ -74,13 +77,21 @@ var (
 func EvaluateFuses(rep *AppReport, fr fuses.FuseReport) {
 	rep.Fuses = &fr
 	if fr.ElectronVersion != "" && fuses.IsVulnerableToCVE202670597(fr.ElectronVersion) {
+		sev := "HIGH"
+		title := "Outdated Electron Runtime (< 39.8.8 / 40.9.0 / 41.2.1)"
+		detail := "detected Electron/" + fr.ElectronVersion + ", prior to the PID-recycling fuse bypass fixes"
+		if !fr.VersionFromUA {
+			sev = "LOW"
+			title = "Possible Outdated Electron Version (Low Confidence)"
+			detail = "matched standalone Electron/" + fr.ElectronVersion + " outside Chrome User-Agent string; verify runtime version manually"
+		}
 		rep.add(Finding{
 			RuleID:      "FUSE-CVE-2026-70597",
 			CWE:         "CWE-362",
-			Severity:    "HIGH",
+			Severity:    sev,
 			Target:      fr.BinaryPath,
-			Title:       "Outdated Electron Runtime (< 39.8.8 / 40.9.0 / 41.2.1)",
-			Detail:      "detected Electron/" + fr.ElectronVersion + ", prior to the PID-recycling fuse bypass fixes",
+			Title:       title,
+			Detail:      detail,
 			Remediation: "Upgrade Electron to >= 39.8.8, >= 40.9.0, or >= 41.2.1.",
 		})
 	}
@@ -253,6 +264,8 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			if len(prefix) > 6 {
 				prefix = prefix[:6]
 			}
+			sum := sha256.Sum256([]byte(m))
+			fp := hex.EncodeToString(sum[:6])
 			rep.add(Finding{
 				RuleID:      "ASAR-007",
 				CWE:         "CWE-798",
@@ -260,8 +273,9 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 				Target:      rep.Target,
 				Location:    location,
 				Title:       "Hardcoded Credential Pattern in Packaged App",
-				Detail:      "detected hardcoded credential matching prefix " + prefix + "...[REDACTED]",
+				Detail:      "detected hardcoded credential matching prefix " + prefix + "...[REDACTED] (fp:" + fp + ")",
 				Remediation: "Remove secrets from client bundles and broker API calls through a backend service.",
+				Fingerprint: fp,
 			})
 			break
 		}

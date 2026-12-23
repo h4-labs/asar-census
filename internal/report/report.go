@@ -46,10 +46,11 @@ func ToSARIF(rep *audit.AppReport, version string) ([]byte, error) {
 		Text string `json:"text"`
 	}
 	type result struct {
-		RuleID    string `json:"ruleId"`
-		Level     string `json:"level"`
-		Message   text   `json:"message"`
-		Locations []struct {
+		RuleID              string            `json:"ruleId"`
+		Level               string            `json:"level"`
+		Message             text              `json:"message"`
+		PartialFingerprints map[string]string `json:"partialFingerprints,omitempty"`
+		Locations           []struct {
 			PhysicalLocation struct {
 				ArtifactLocation struct {
 					URI string `json:"uri"`
@@ -74,6 +75,9 @@ func ToSARIF(rep *audit.AppReport, version string) ([]byte, error) {
 		r.RuleID = f.RuleID
 		r.Level = lvl
 		r.Message = text{Text: f.Title + ": " + f.Detail}
+		if f.Fingerprint != "" {
+			r.PartialFingerprints = map[string]string{"secretSha256Prefix": f.Fingerprint}
+		}
 		r.Locations = make([]struct {
 			PhysicalLocation struct {
 				ArtifactLocation struct {

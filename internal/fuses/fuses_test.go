@@ -91,3 +91,38 @@ func TestIsVulnerableToCVE202670597(t *testing.T) {
 		}
 	}
 }
+
+func TestScanSkipsDecoySentinelAndCapturesMachOSlices(t *testing.T) {
+	var b []byte
+	// Decoy sentinel with invalid wire version (99) must be skipped.
+	b = append(b, Sentinel...)
+	b = append(b, 99, 9)
+	b = append(b, []byte("000000000")...)
+	b = append(b, make([]byte, 128)...)
+	// Slice 1 (e.g. arm64) valid wire.
+	b = append(b, Sentinel...)
+	b = append(b, 1, 9)
+	b = append(b, []byte("010011001")...)
+	b = append(b, make([]byte, 256)...)
+	// Slice 2 (e.g. amd64) valid wire.
+	b = append(b, Sentinel...)
+	b = append(b, 1, 9)
+	b = append(b, []byte("101100110")...)
+	b = append(b, []byte(" Chrome/130.0.0.0 Electron/40.8.5 ")...)
+
+	rep := ScanBytes("universal", b)
+	if !rep.Found || rep.ByName["RunAsNode"] != StateDisable {
+		t.Fatalf("expected decoy skipped and slice 1 decoded, got %+v", rep)
+	}
+	if len(rep.Slices) != 1 || rep.Slices[0].ByName["RunAsNode"] != StateEnable {
+		t.Fatalf("expected second universal slice captured, got %+v", rep.Slices)
+	}
+	if !rep.VersionFromUA || rep.ElectronVersion != "40.8.5" {
+		t.Fatalf("expected UA-backed Electron 40.8.5, got ver=%q fromUA=%v", rep.ElectronVersion, rep.VersionFromUA)
+	}
+
+	nonUA := ScanBytes("doc.bin", []byte("Electron/1.2.3"))
+	if nonUA.VersionFromUA || nonUA.ElectronVersion != "1.2.3" {
+		t.Fatalf("expected non-UA flag for standalone Electron/1.2.3, got %+v", nonUA)
+	}
+}

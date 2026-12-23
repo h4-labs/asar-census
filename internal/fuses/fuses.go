@@ -34,14 +34,16 @@ type FuseInfo struct {
 
 // FuseReport holds decoded Electron fuse wire metadata and detected Electron version.
 type FuseReport struct {
-	BinaryPath      string     `json:"binaryPath"`
-	Found           bool       `json:"found"`
-	Offset          int64      `json:"offset,omitempty"`
-	WireVersion     int        `json:"wireVersion,omitempty"`
-	WireLength      int        `json:"wireLength,omitempty"`
-	ElectronVersion string     `json:"electronVersion,omitempty"`
-	Fuses           []FuseInfo `json:"fuses,omitempty"`
+	BinaryPath      string               `json:"binaryPath"`
+	Found           bool                 `json:"found"`
+	Offset          int64                `json:"offset,omitempty"`
+	WireVersion     int                  `json:"wireVersion,omitempty"`
+	WireLength      int                  `json:"wireLength,omitempty"`
+	ElectronVersion string               `json:"electronVersion,omitempty"`
+	VersionFromUA   bool                 `json:"versionFromUA,omitempty"`
+	Fuses           []FuseInfo           `json:"fuses,omitempty"`
 	ByName          map[string]FuseState `json:"byName,omitempty"`
+	Slices          []FuseReport         `json:"slices,omitempty"` // additional distinct fuse wires (e.g. universal Mach-O)
 }
 
 // Official Electron Fuse V1 slot order (indices 0..8).
@@ -58,8 +60,8 @@ var fuseV1Names = []string{
 }
 
 var (
-	reElectronVer   = regexp.MustCompile(`Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
-	reElectronUA    = regexp.MustCompile(`Chrome/\d{1,3}\.\d+\.\d+\.\d+\s+Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
+	reElectronVer = regexp.MustCompile(`Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
+	reElectronUA  = regexp.MustCompile(`Chrome/\d{1,3}\.\d+\.\d+\.\d+\s+Electron/(\d{1,3}\.\d{1,3}\.\d{1,3})`)
 )
 
 func detectElectronVersion(data []byte) (ver string, fromUA bool) {
@@ -114,27 +116,51 @@ func DecodeWire(after []byte) (wireVersion, wireLen int, fuses []FuseInfo, byNam
 	return wireVersion, wireLen, fuses, byName, true
 }
 
-// ScanBytes scans an in-memory binary buffer for the Electron fuse wire and Electron version string.
+// ScanBytes scans an in-memory binary buffer for all valid Electron fuse wires
+// (skipping decoy/invalid sentinel matches and capturing universal Mach-O slices)
+// and the embedded Electron version string.
 func ScanBytes(name string, data []byte) FuseReport {
 	rep := FuseReport{BinaryPath: name}
-	if idx := bytes.Index(data, Sentinel); idx >= 0 {
-		if ver, wlen, fs, byName, ok := DecodeWire(data[idx+len(Sentinel):]); ok {
-			rep.Found = true
-			rep.Offset = int64(idx)
-			rep.WireVersion = ver
-			rep.WireLength = wlen
-			rep.Fuses = fs
-			rep.ByName = byName
+	pos := 0
+	for pos < len(data) {
+		rel := bytes.Index(data[pos:], Sentinel)
+		if rel < 0 {
+			break
 		}
+		abs := pos + rel
+		after := data[abs+len(Sentinel):]
+		if ver, wlen, fs, byName, ok := DecodeWire(after); ok {
+			if !rep.Found {
+				rep.Found = true
+				rep.Offset = int64(abs)
+				rep.WireVersion = ver
+				rep.WireLength = wlen
+				rep.Fuses = fs
+				rep.ByName = byName
+			} else if int64(abs) > rep.Offset+64 {
+				rep.Slices = append(rep.Slices, FuseReport{
+					BinaryPath:  name,
+					Found:       true,
+					Offset:      int64(abs),
+					WireVersion: ver,
+					WireLength:  wlen,
+					Fuses:       fs,
+					ByName:      byName,
+				})
+			}
+		}
+		pos = abs + len(Sentinel)
 	}
-	if ver, _ := detectElectronVersion(data); ver != "" {
+	if ver, isUA := detectElectronVersion(data); ver != "" {
 		rep.ElectronVersion = ver
+		rep.VersionFromUA = isUA
 	}
 	return rep
 }
 
-// ScanFile streams a binary file in overlapping 4 MiB chunks to locate the Electron fuse wire
-// and embedded Electron version without loading multi-hundred-MB binaries into RAM.
+// ScanFile streams a binary file in overlapping 4 MiB chunks to locate all valid Electron
+// fuse wires (including secondary slices in universal Mach-O binaries) and version strings
+// without loading multi-hundred-MB binaries into RAM.
 func ScanFile(path string) (FuseReport, error) {
 	f, err := os.Open(path)
 	if err != nil {
@@ -143,6 +169,7 @@ func ScanFile(path string) (FuseReport, error) {
 	defer f.Close()
 
 	rep := FuseReport{BinaryPath: path}
+	seenOffsets := make(map[int64]bool)
 	const chunkSize = 4 << 20
 	const overlap = 128
 	buf := make([]byte, chunkSize+overlap)
@@ -155,27 +182,45 @@ func ScanFile(path string) (FuseReport, error) {
 		total := carry + n
 		if total > 0 {
 			window := buf[:total]
-			if !rep.Found {
-				if idx := bytes.Index(window, Sentinel); idx >= 0 {
-					after := window[idx+len(Sentinel):]
+			pos := 0
+			for pos < len(window) {
+				rel := bytes.Index(window[pos:], Sentinel)
+				if rel < 0 {
+					break
+				}
+				abs := baseOffset + int64(pos+rel)
+				after := window[pos+rel+len(Sentinel):]
+				if !seenOffsets[abs] {
 					if ver, wlen, fs, byName, ok := DecodeWire(after); ok {
-						rep.Found = true
-						rep.Offset = baseOffset + int64(idx)
-						rep.WireVersion = ver
-						rep.WireLength = wlen
-						rep.Fuses = fs
-						rep.ByName = byName
+						seenOffsets[abs] = true
+						if !rep.Found {
+							rep.Found = true
+							rep.Offset = abs
+							rep.WireVersion = ver
+							rep.WireLength = wlen
+							rep.Fuses = fs
+							rep.ByName = byName
+						} else if abs > rep.Offset+64 {
+							rep.Slices = append(rep.Slices, FuseReport{
+								BinaryPath:  path,
+								Found:       true,
+								Offset:      abs,
+								WireVersion: ver,
+								WireLength:  wlen,
+								Fuses:       fs,
+								ByName:      byName,
+							})
+						}
 					}
 				}
+				pos += rel + len(Sentinel)
 			}
 			if !verFromUA {
 				if ver, isUA := detectElectronVersion(window); ver != "" && (isUA || rep.ElectronVersion == "") {
 					rep.ElectronVersion = ver
 					verFromUA = isUA
+					rep.VersionFromUA = isUA
 				}
-			}
-			if rep.Found && verFromUA {
-				return rep, nil
 			}
 		}
 		if rerr == io.EOF {
