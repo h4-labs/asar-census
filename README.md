@@ -78,6 +78,10 @@ asar-census census /path/to/Applications
     sarif_file: asar-census.sarif
 ```
 
+## Real-World Research
+
+- [2026 Open-Source Electron Fuse & ASAR Hardening Scorecard (15 Apps)](docs/electron-scorecard-2026-12.md) — reproducible offline audit (`scripts/run_scorecard.py`, raw SHA-256 JSON in `docs/electron_scorecard_2026-12-23.json`). Highlights: `8/13` keep `RunAsNode` and `NODE_OPTIONS` enabled, only `2/13` enable `EnableEmbeddedAsarIntegrityValidation`, and `2/13` (`electron/fiddle 40.8.5`, `vercel/hyper 20.3.6`) ship Electron versions prior to `CVE-2026-70597` fixes.
+
 ## Honest Limits
 
 - Static heuristic checks (`ASAR-005`, `ASAR-006`, `ASAR-007`) cannot replace dynamic IPC testing or manual review of heavily obfuscated bundles.

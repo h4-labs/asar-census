@@ -381,36 +381,72 @@ func ScanTarget(target string) (*AppReport, error) {
 		return rep, nil
 	}
 
-	// Directory mode: inspect candidate app.asar files and top-level/macOS binaries.
+	// Directory mode: inspect candidate app.asar files and Electron runtime binaries
+	// across Linux, Windows (.exe), and macOS (Contents/Frameworks/Electron Framework).
+	// Do not require +x mode bits because zip/archive extractors on non-native OSes often strip them.
+	type candBin struct {
+		path string
+		size int64
+	}
 	var asarPaths []string
-	var binPaths []string
+	var binCands []candBin
 	var plistPaths []string
 	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
 		if werr != nil || d.IsDir() {
 			return nil
 		}
 		name := strings.ToLower(d.Name())
+		slash := strings.ReplaceAll(p, "\\", "/")
 		if name == "app.asar" {
 			asarPaths = append(asarPaths, p)
 			return nil
 		}
-		if name == "info.plist" && strings.Contains(strings.ReplaceAll(p, "\\", "/"), "Contents/Info.plist") {
+		if name == "info.plist" && strings.Contains(slash, "Contents/Info.plist") {
 			plistPaths = append(plistPaths, p)
 			return nil
 		}
-		if info, ierr := d.Info(); ierr == nil && info.Size() >= 1<<20 {
-			if strings.HasSuffix(name, ".exe") || strings.Contains(p, filepath.Join("Contents", "MacOS")) || (info.Mode()&0o111 != 0 && filepath.Ext(name) == "") {
-				binPaths = append(binPaths, p)
-			}
+		info, ierr := d.Info()
+		if ierr != nil || info.Size() < 1<<20 {
+			return nil
+		}
+		ext := filepath.Ext(name)
+		if name == "electron framework" ||
+			strings.HasSuffix(name, ".exe") ||
+			strings.Contains(slash, "Contents/MacOS/") ||
+			(ext == "" && info.Size() >= 20<<20) ||
+			(info.Mode()&0o111 != 0 && ext == "") {
+			binCands = append(binCands, candBin{path: p, size: info.Size()})
 		}
 		return nil
 	})
-	for _, bp := range binPaths {
-		if fr, err := fuses.ScanFile(bp); err == nil && (fr.Found || fr.ElectronVersion != "") {
-			rep.BinaryPath = bp
-			EvaluateFuses(rep, fr)
-			break
+	// Check largest candidate binaries first (the Electron runtime / Electron Framework is typically >80 MiB).
+	for i := 0; i < len(binCands); i++ {
+		for j := i + 1; j < len(binCands); j++ {
+			if binCands[j].size > binCands[i].size {
+				binCands[i], binCands[j] = binCands[j], binCands[i]
+			}
 		}
+	}
+	var bestFuse *fuses.FuseReport
+	var bestBin string
+	for _, bc := range binCands {
+		if fr, err := fuses.ScanFile(bc.path); err == nil {
+			if fr.Found {
+				cp := fr
+				bestFuse = &cp
+				bestBin = bc.path
+				break
+			}
+			if bestFuse == nil && fr.ElectronVersion != "" {
+				cp := fr
+				bestFuse = &cp
+				bestBin = bc.path
+			}
+		}
+	}
+	if bestFuse != nil {
+		rep.BinaryPath = bestBin
+		EvaluateFuses(rep, *bestFuse)
 	}
 	for _, ap := range asarPaths {
 		if a, err := asar.Open(ap); err == nil {

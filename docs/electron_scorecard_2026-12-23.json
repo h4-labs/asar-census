@@ -1,0 +1,528 @@
+{
+  "generatedAt": "2026-12-23T07:48:03Z",
+  "appsAudited": 15,
+  "results": [
+    {
+      "repo": "mattermost/desktop",
+      "tag": "v6.4.3",
+      "publishedAt": "2026-12-16T10:25:49Z",
+      "asset": "mattermost-desktop-6.4.3-linux-x64.tar.gz",
+      "sizeMB": 126.4,
+      "sha256": "cf597056b4ee4fadb1493a08c371cf2b1e5a89c5e82c436dde03240aab741e7a",
+      "fuseWireFound": false,
+      "electronVersion": "",
+      "fuses": {
+        "RunAsNode": "",
+        "EnableCookieEncryption": "",
+        "EnableNodeOptionsEnvironmentVariable": "",
+        "EnableNodeCliInspectArguments": "",
+        "EnableEmbeddedAsarIntegrityValidation": "",
+        "OnlyLoadAppFromAsar": "",
+        "GrantFileProtocolExtraPrivileges": ""
+      },
+      "asarFiles": 443,
+      "unpackedFiles": 187,
+      "ruleCounts": {
+        "ASAR-005": 1
+      },
+      "criticalCount": 0,
+      "highCount": 1,
+      "mediumCount": 0,
+      "lowCount": 0
+    },
+    {
+      "repo": "RocketChat/Rocket.Chat.Electron",
+      "tag": "4.20.0",
+      "publishedAt": "2026-12-14T02:02:38Z",
+      "asset": "rocketchat-4.20.0-linux-x64.tar.gz",
+      "sizeMB": 141.2,
+      "sha256": "b75badb2453ae7c960477aeaf79226c12946cd75237c36948a12a3717153319e",
+      "fuseWireFound": false,
+      "electronVersion": "",
+      "fuses": {
+        "RunAsNode": "",
+        "EnableCookieEncryption": "",
+        "EnableNodeOptionsEnvironmentVariable": "",
+        "EnableNodeCliInspectArguments": "",
+        "EnableEmbeddedAsarIntegrityValidation": "",
+        "OnlyLoadAppFromAsar": "",
+        "GrantFileProtocolExtraPrivileges": ""
+      },
+      "asarFiles": 20169,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "ASAR-001": 1,
+        "ASAR-002": 1,
+        "ASAR-003": 1,
+        "ASAR-005": 2
+      },
+      "criticalCount": 2,
+      "highCount": 3,
+      "mediumCount": 0,
+      "lowCount": 0
+    },
+    {
+      "repo": "Eugeny/tabby",
+      "tag": "v1.0.238",
+      "publishedAt": "2026-10-07T06:43:54Z",
+      "asset": "tabby-1.0.238-linux-x64.tar.gz",
+      "sizeMB": 159.1,
+      "sha256": "36436de2c2f8651ebed4a222e759583d6fedf3f62904b13d7c9599a084859309",
+      "fuseWireFound": true,
+      "electronVersion": "43.7.0",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 3496,
+      "unpackedFiles": 156,
+      "ruleCounts": {
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 0,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "marktext/marktext",
+      "tag": "v0.24.0",
+      "publishedAt": "2026-12-01T18:08:25Z",
+      "asset": "marktext-linux-0.24.0.tar.gz",
+      "sizeMB": 169.0,
+      "sha256": "58f64ca4557a12872405b62f8442d735689d1e388ea3207891fcac463646e7f7",
+      "fuseWireFound": true,
+      "electronVersion": "45.0.0",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 20375,
+      "unpackedFiles": 47,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "ASAR-007": 1,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 4,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "balena-io/etcher",
+      "tag": "v2.1.12",
+      "publishedAt": "2026-12-07T13:48:05Z",
+      "asset": "Etcher-linux-x64-2.1.12.zip",
+      "sizeMB": 200.1,
+      "sha256": "6062c6e50e7716d602506fa0568557e2c66d97f839a0f0c80b7b1dc4891ad7db",
+      "fuseWireFound": true,
+      "electronVersion": "44.9.1",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 16,
+      "unpackedFiles": 2,
+      "ruleCounts": {
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 3,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "toeverything/AFFiNE",
+      "tag": "v0.27.4",
+      "publishedAt": "2026-08-18T16:51:39Z",
+      "asset": "affine-0.27.4-stable-linux-x64.zip",
+      "sizeMB": 202.7,
+      "sha256": "d8460d678d31e3b47d52aaa0a5bc3266e31f616d778e43b1f62a45a1a1c5fb73",
+      "fuseWireFound": true,
+      "electronVersion": "39.8.10",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 2269,
+      "unpackedFiles": 1,
+      "ruleCounts": {
+        "ASAR-007": 1,
+        "FUSE-006": 1
+      },
+      "criticalCount": 0,
+      "highCount": 1,
+      "mediumCount": 1,
+      "lowCount": 0
+    },
+    {
+      "repo": "logseq/logseq",
+      "tag": "2.0.4",
+      "publishedAt": "2026-12-04T15:04:03Z",
+      "asset": "Logseq-linux-x86_64-2.0.4.zip",
+      "sizeMB": 185.6,
+      "sha256": "1d21cc4e15040813eb300f1e6be8a187561621a63fd7d9851b4e5763d145f39a",
+      "fuseWireFound": true,
+      "electronVersion": "42.11.16",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 3064,
+      "unpackedFiles": 9,
+      "ruleCounts": {
+        "ASAR-007": 1,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 4,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "electron/fiddle",
+      "tag": "v0.39.0",
+      "publishedAt": "2026-04-08T20:47:23Z",
+      "asset": "Electron.Fiddle-darwin-x64-0.39.0.zip",
+      "sizeMB": 124.3,
+      "sha256": "97fc006be2e6431b58c5dbe35c888eda30ad37c549ba63ea6ebe279512dce302",
+      "fuseWireFound": true,
+      "electronVersion": "40.8.5",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 104,
+      "unpackedFiles": 2,
+      "ruleCounts": {
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1,
+        "FUSE-CVE-2026-70597": 1
+      },
+      "criticalCount": 0,
+      "highCount": 1,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "VSCodium/vscodium",
+      "tag": "1.143.17232",
+      "publishedAt": "2026-10-28T08:54:31Z",
+      "asset": "VSCodium-linux-x64-1.143.17232.tar.gz",
+      "sizeMB": 214.8,
+      "sha256": "ca1895aa040bd91a09c709d79eac7862d8c1aa0237fdc25b503deeb8bcd87efd",
+      "fuseWireFound": true,
+      "electronVersion": "43.7.7",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 0,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 3,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "usebruno/bruno",
+      "tag": "v4.4.0",
+      "publishedAt": "2026-11-24T17:37:49Z",
+      "asset": "bruno_4.4.0_x64_win.zip",
+      "sizeMB": 214.6,
+      "sha256": "6a81d51c8fe9f3d2bbb63febff95d93871b48b2340d0f73c65f162522a522821",
+      "fuseWireFound": true,
+      "electronVersion": "43.8.4",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 21870,
+      "unpackedFiles": 12,
+      "ruleCounts": {
+        "ASAR-001": 1,
+        "ASAR-005": 4,
+        "ASAR-006": 1,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 1,
+      "highCount": 7,
+      "mediumCount": 3,
+      "lowCount": 1
+    },
+    {
+      "repo": "jgraph/drawio-desktop",
+      "tag": "v33.0.6",
+      "publishedAt": "2026-12-20T22:00:56Z",
+      "asset": "draw.io-33.0.6-windows.zip",
+      "sizeMB": 184.4,
+      "sha256": "1f8cc2fee8353e7b064a781601b50d7389ec5ff731056d1b3790b78a7e018e7c",
+      "fuseWireFound": true,
+      "electronVersion": "45.8.2",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 4298,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 1,
+      "mediumCount": 1,
+      "lowCount": 1
+    },
+    {
+      "repo": "laurent22/joplin",
+      "tag": "v3.7.27",
+      "publishedAt": "2026-12-20T20:51:45Z",
+      "asset": "Joplin-3.7.27-mac.zip",
+      "sizeMB": 200.8,
+      "sha256": "5719a9f925f5ff4b1af3d4172adc2b96c4ca4604b16de2ca8053df0adca50c32",
+      "fuseWireFound": true,
+      "electronVersion": "42.11.18",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 6348,
+      "unpackedFiles": 23,
+      "ruleCounts": {
+        "ASAR-001": 4,
+        "ASAR-002": 4,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 8,
+      "highCount": 3,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "ferdium/ferdium-app",
+      "tag": "v7.2.3",
+      "publishedAt": "2026-09-07T16:23:40Z",
+      "asset": "Ferdium-linux-7.2.3.tar.gz",
+      "sizeMB": 163.0,
+      "sha256": "7c7d9cf4c6484ba63d09665ffc95a91134ca040423be0117709b58777abcc3d4",
+      "fuseWireFound": true,
+      "electronVersion": "43.3.0",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 49230,
+      "unpackedFiles": 515,
+      "ruleCounts": {
+        "ASAR-001": 2,
+        "ASAR-002": 1,
+        "ASAR-005": 1,
+        "ASAR-006": 2,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1
+      },
+      "criticalCount": 3,
+      "highCount": 4,
+      "mediumCount": 4,
+      "lowCount": 0
+    },
+    {
+      "repo": "vercel/hyper",
+      "tag": "v3.4.1",
+      "publishedAt": "2023-01-08T00:56:10Z",
+      "asset": "Hyper-3.4.1-mac-x64.zip",
+      "sizeMB": 92.3,
+      "sha256": "aa6ab73fdc60f60d428eb0247b270f958e58709249077b5102c7ab24aff19683",
+      "fuseWireFound": true,
+      "electronVersion": "20.3.6",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": ""
+      },
+      "asarFiles": 2581,
+      "unpackedFiles": 160,
+      "ruleCounts": {
+        "ASAR-001": 1,
+        "ASAR-002": 1,
+        "ASAR-005": 3,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-007": 1,
+        "FUSE-CVE-2026-70597": 1
+      },
+      "criticalCount": 2,
+      "highCount": 7,
+      "mediumCount": 1,
+      "lowCount": 1
+    },
+    {
+      "repo": "agalwood/Motrix",
+      "tag": "v2.7.2",
+      "publishedAt": "2026-12-23T03:48:06Z",
+      "asset": "Motrix-2.7.2-win.zip",
+      "sizeMB": 168.0,
+      "sha256": "42d84bf839b3be70b23336ecd17aeb9723833d0e999a76ba693793df0a160911",
+      "fuseWireFound": true,
+      "electronVersion": "45.8.2",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 1313,
+      "unpackedFiles": 90,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "ASAR-007": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 2,
+      "mediumCount": 2,
+      "lowCount": 1
+    }
+  ],
+  "skipped": [
+    {
+      "repo": "Kong/insomnia",
+      "reason": "no Electron fuse wire or app.asar detected"
+    },
+    {
+      "repo": "element-hq/element-desktop",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "zulip/zulip-desktop",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "beekeeper-studio/beekeeper-studio",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "FreeTubeApp/FreeTube",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "mifi/lossless-cut",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "mockoon/mockoon",
+      "reason": "no matching tar.gz/zip release asset"
+    },
+    {
+      "repo": "responsively-org/responsively-app",
+      "reason": "no matching tar.gz/zip release asset"
+    }
+  ]
+}
