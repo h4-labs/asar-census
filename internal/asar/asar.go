@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path"
 	"strconv"
@@ -13,8 +14,10 @@ import (
 )
 
 const (
-	MaxHeaderBytes = 64 << 20 // 64 MiB cap on ASAR header JSON
-	MaxFileRead    = 4 << 20  // 4 MiB cap per inspected text file
+	MaxHeaderBytes  = 64 << 20 // 64 MiB cap on ASAR header JSON
+	MaxFileRead     = 4 << 20  // 4 MiB cap per inspected text file
+	maxHeaderDepth  = 64
+	maxHeaderCounts = 200000
 )
 
 // HeaderNode represents a directory or file entry inside an ASAR JSON header.
@@ -99,7 +102,7 @@ func parseReader(name string, r io.ReaderAt, mem []byte) (*Archive, error) {
 	sizePickleLen := binary.LittleEndian.Uint32(pre[0:4])
 	hdrObjSize := binary.LittleEndian.Uint32(pre[4:8])
 	hdrJSONLen := binary.LittleEndian.Uint32(pre[12:16])
-	if sizePickleLen != 4 || hdrObjSize < 8 || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes {
+	if sizePickleLen != 4 || hdrObjSize < 8 || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes || uint64(hdrObjSize) > uint64(MaxHeaderBytes)+64 || uint64(hdrObjSize) < 8+uint64(hdrJSONLen) {
 		return nil, fmt.Errorf("asar: invalid or oversized header (pickle=%d obj=%d json=%d)", sizePickleLen, hdrObjSize, hdrJSONLen)
 	}
 	jsonBuf := make([]byte, hdrJSONLen)
@@ -119,16 +122,19 @@ func parseReader(name string, r io.ReaderAt, mem []byte) (*Archive, error) {
 	if f, ok := r.(*os.File); ok {
 		a.file = f
 	}
-	walkHeader("", &root, &a.Entries, &a.UnpackedN)
+	walkHeader("", &root, &a.Entries, &a.UnpackedN, 0)
 	return a, nil
 }
 
-func walkHeader(prefix string, node *HeaderNode, out *[]FileEntry, unpacked *int) {
-	if node == nil || len(node.Files) == 0 {
+func walkHeader(prefix string, node *HeaderNode, out *[]FileEntry, unpacked *int, depth int) {
+	if node == nil || len(node.Files) == 0 || depth > maxHeaderDepth || len(*out) >= maxHeaderCounts {
 		return
 	}
 	for name, child := range node.Files {
-		if child == nil {
+		if len(*out) >= maxHeaderCounts {
+			return
+		}
+		if child == nil || name == "" || name == "." || name == ".." || strings.ContainsAny(name, "/\\") {
 			continue
 		}
 		full := name
@@ -136,12 +142,16 @@ func walkHeader(prefix string, node *HeaderNode, out *[]FileEntry, unpacked *int
 			full = path.Join(prefix, name)
 		}
 		if child.Files != nil {
-			walkHeader(full, child, out, unpacked)
+			walkHeader(full, child, out, unpacked, depth+1)
 			continue
 		}
 		var off int64
 		if child.Offset != "" {
-			off, _ = strconv.ParseInt(child.Offset, 10, 64)
+			parsed, err := strconv.ParseInt(child.Offset, 10, 64)
+			if err != nil || parsed < 0 {
+				continue
+			}
+			off = parsed
 		}
 		if child.Unpacked {
 			*unpacked++
@@ -161,7 +171,7 @@ func (a *Archive) ReadFile(entry FileEntry, maxBytes int64) ([]byte, error) {
 	if entry.Unpacked {
 		return nil, fmt.Errorf("asar: entry %q is unpacked", entry.Path)
 	}
-	if entry.Size < 0 || entry.Offset < 0 {
+	if entry.Size < 0 || entry.Offset < 0 || a.DataOffset < 0 || entry.Offset > math.MaxInt64-a.DataOffset {
 		return nil, fmt.Errorf("asar: invalid entry bounds for %q", entry.Path)
 	}
 	if maxBytes <= 0 {
@@ -172,6 +182,9 @@ func (a *Archive) ReadFile(entry FileEntry, maxBytes int64) ([]byte, error) {
 		readLen = maxBytes
 	}
 	start := a.DataOffset + entry.Offset
+	if start > math.MaxInt64-readLen {
+		return nil, fmt.Errorf("asar: entry %q offset overflow", entry.Path)
+	}
 	if a.buf != nil {
 		if start < 0 || start+readLen > int64(len(a.buf)) {
 			return nil, fmt.Errorf("asar: entry %q exceeds archive size", entry.Path)

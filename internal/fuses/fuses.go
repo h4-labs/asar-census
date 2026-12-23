@@ -185,7 +185,7 @@ func IsVulnerableToCVE202670597(ver string) bool {
 	maj, e1 := strconv.Atoi(parts[0])
 	min, e2 := strconv.Atoi(parts[1])
 	pat, e3 := strconv.Atoi(parts[2])
-	if e1 != nil || e2 != nil || e3 != nil {
+	if e1 != nil || e2 != nil || e3 != nil || maj <= 0 {
 		return false
 	}
 	switch {

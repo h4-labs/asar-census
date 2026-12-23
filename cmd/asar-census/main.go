@@ -16,7 +16,7 @@ import (
 	"github.com/h4-labs/asar-census/internal/report"
 )
 
-var version = "0.2.0"
+var version = "0.2.1"
 
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))

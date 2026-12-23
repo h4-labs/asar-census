@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -299,14 +300,17 @@ func hasUnvalidatedOpenExternal(src string) bool {
 	return false
 }
 
-var rePkgMain = regexp.MustCompile(`"main"\s*:\s*"([^"]+)"`)
-
 func hasTraversalMain(src string) bool {
-	m := rePkgMain.FindStringSubmatch(src)
-	if len(m) < 2 {
+	var pkg struct {
+		Main string `json:"main"`
+	}
+	if err := json.Unmarshal([]byte(src), &pkg); err != nil {
 		return false
 	}
-	norm := strings.ReplaceAll(m[1], "\\", "/")
+	if pkg.Main == "" {
+		return false
+	}
+	norm := strings.ReplaceAll(pkg.Main, "\\", "/")
 	for _, seg := range strings.Split(norm, "/") {
 		if seg == ".." {
 			return true
