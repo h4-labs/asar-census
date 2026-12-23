@@ -412,8 +412,11 @@ func ScanTarget(target string) (*AppReport, error) {
 		ext := strings.ToLower(filepath.Ext(name))
 		skipExt := false
 		switch ext {
-		case ".asar", ".pak", ".dat", ".bin", ".so", ".node", ".wasm", ".map", ".js", ".mjs", ".cjs", ".ts", ".json", ".txt", ".html", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".gz", ".xz", ".zst", ".plist", ".xml", ".yml", ".yaml", ".md", ".pdf", ".mp4", ".webm", ".db", ".sqlite", ".dll":
+		case ".asar", ".pak", ".dat", ".so", ".node", ".wasm", ".map", ".js", ".mjs", ".cjs", ".ts", ".json", ".txt", ".html", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".gz", ".xz", ".zst", ".plist", ".xml", ".yml", ".yaml", ".md", ".pdf", ".mp4", ".webm", ".db", ".sqlite", ".dll":
 			skipExt = true
+		case ".bin":
+			// Skip small Chromium snapshot blobs (<20 MiB), but scan renamed Electron executables like rocketchat-desktop.bin.
+			skipExt = info.Size() < 20<<20
 		}
 		if name == "electron framework" ||
 			strings.HasSuffix(name, ".exe") ||

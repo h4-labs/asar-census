@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-23T08:04:48Z",
-  "appsAudited": 20,
+  "appsAudited": 27,
   "results": [
     {
       "repo": "toeverything/AFFiNE",
@@ -482,16 +482,16 @@
       "asset": "rocketchat-4.20.0-linux-x64.tar.gz",
       "sizeMB": 141.2,
       "sha256": "b75badb2453ae7c960477aeaf79226c12946cd75237c36948a12a3717153319e",
-      "fuseWireFound": false,
-      "electronVersion": "",
+      "fuseWireFound": true,
+      "electronVersion": "43.9.2",
       "fuses": {
-        "RunAsNode": "",
-        "EnableCookieEncryption": "",
-        "EnableNodeOptionsEnvironmentVariable": "",
-        "EnableNodeCliInspectArguments": "",
-        "EnableEmbeddedAsarIntegrityValidation": "",
-        "OnlyLoadAppFromAsar": "",
-        "GrantFileProtocolExtraPrivileges": ""
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
       },
       "asarFiles": 20169,
       "unpackedFiles": 0,
@@ -499,11 +499,13 @@
         "ASAR-001": 1,
         "ASAR-002": 1,
         "ASAR-003": 1,
-        "ASAR-005": 2
+        "ASAR-005": 2,
+        "FUSE-005": 1,
+        "FUSE-006": 1
       },
       "criticalCount": 2,
       "highCount": 3,
-      "mediumCount": 0,
+      "mediumCount": 2,
       "lowCount": 0
     },
     {
@@ -681,21 +683,247 @@
       "highCount": 1,
       "mediumCount": 1,
       "lowCount": 0
-    }
-  ],
-  "skipped": [
+    },
     {
-      "repo": "mifi/lossless-cut",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_s52et0mj/LosslessCut-linux-x86_64.AppImage\n"
+      "repo": "obsidianmd/obsidian-releases",
+      "tag": "v1.16.2",
+      "publishedAt": "2026-12-22T21:52:36Z",
+      "platform": "linux",
+      "asset": "Obsidian-1.16.2.AppImage",
+      "sizeMB": 134.8,
+      "sha256": "f864abc0c82497b1487ba764f1b5332beb1673cd37ceb76c948f4d71fc73b8b5",
+      "fuseWireFound": true,
+      "electronVersion": "45.3.4",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 22,
+      "unpackedFiles": 6,
+      "ruleCounts": {
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 0,
+      "mediumCount": 1,
+      "lowCount": 1
     },
     {
       "repo": "redis/RedisInsight",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_6li0sfst/Redis-Insight-linux-x86_64.AppImage\n"
+      "tag": "3.12.0",
+      "publishedAt": "2026-12-14T13:34:36Z",
+      "platform": "linux",
+      "asset": "Redis-Insight-linux-x86_64.AppImage",
+      "sizeMB": 157.1,
+      "sha256": "d274124d886ea16c3b5fad1de5e0df09642fa56ab340b30559ba95fdf584d7dd",
+      "fuseWireFound": true,
+      "electronVersion": "43.9.1",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 857,
+      "unpackedFiles": 87,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "ASAR-008": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 3,
+      "mediumCount": 3,
+      "lowCount": 1
+    },
+    {
+      "repo": "zulip/zulip-desktop",
+      "tag": "v5.14.3",
+      "publishedAt": "2026-11-25T16:50:02Z",
+      "platform": "linux",
+      "asset": "Zulip-5.14.3-x86_64.AppImage",
+      "sizeMB": 120.5,
+      "sha256": "efdc0ad74bf044f05146ec1f3e6fec19b7f6a0dc7b6f36acb8794332eee184b2",
+      "fuseWireFound": true,
+      "electronVersion": "45.4.1",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 171,
+      "unpackedFiles": 13,
+      "ruleCounts": {
+        "ASAR-003": 1,
+        "ASAR-005": 1,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 5,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "mockoon/mockoon",
+      "tag": "v9.12.0",
+      "publishedAt": "2026-12-21T12:28:43Z",
+      "platform": "linux",
+      "asset": "mockoon-9.12.0.x86_64.AppImage",
+      "sizeMB": 137.2,
+      "sha256": "e82a2e2d596cb834a3103dc836ca1f185e09544ba4d2e6c06f84d65052e6927e",
+      "fuseWireFound": true,
+      "electronVersion": "45.8.2",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 10577,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "ASAR-007": 1,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 5,
+      "mediumCount": 2,
+      "lowCount": 1
     },
     {
       "repo": "actualbudget/actual",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_qdekjdr9/Actual-linux-x86_64.AppImage\n"
+      "tag": "v26.12.0",
+      "publishedAt": "2026-12-01T17:24:32Z",
+      "platform": "linux",
+      "asset": "Actual-linux-x86_64.AppImage",
+      "sizeMB": 151.6,
+      "sha256": "9bac3da9ab2f921a9255cfab1ac310fb6b30c3a88648f33e5cdd4a29b0788dfd",
+      "fuseWireFound": true,
+      "electronVersion": "43.8.1",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 7771,
+      "unpackedFiles": 88,
+      "ruleCounts": {
+        "ASAR-005": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 1,
+      "mediumCount": 2,
+      "lowCount": 1
     },
+    {
+      "repo": "mifi/lossless-cut",
+      "tag": "v3.70.2",
+      "publishedAt": "2026-10-28T06:48:01Z",
+      "platform": "linux",
+      "asset": "LosslessCut-linux-x86_64.AppImage",
+      "sizeMB": 221.4,
+      "sha256": "e9ea00c9cf6cdda10db9d9cd13fc9ca10d61cdc046a60f5ee340db6643164a4a",
+      "fuseWireFound": true,
+      "electronVersion": "42.11.15",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 3368,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "ASAR-001": 1,
+        "ASAR-002": 1,
+        "ASAR-005": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1
+      },
+      "criticalCount": 2,
+      "highCount": 1,
+      "mediumCount": 2,
+      "lowCount": 0
+    },
+    {
+      "repo": "CherryHQ/cherry-studio",
+      "tag": "v2.2.11",
+      "publishedAt": "2026-12-23T00:36:55Z",
+      "platform": "linux",
+      "asset": "Cherry-Studio-2.2.11-linux-x64.AppImage",
+      "sizeMB": 332.2,
+      "sha256": "4c399f36c79060d24b32190a08c067fe3043a5981561165c07db6c47cd6294d9",
+      "fuseWireFound": true,
+      "electronVersion": "45.8.2",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 18380,
+      "unpackedFiles": 643,
+      "ruleCounts": {
+        "ASAR-005": 4,
+        "ASAR-007": 10,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 17,
+      "mediumCount": 2,
+      "lowCount": 1
+    }
+  ],
+  "skipped": [
     {
       "repo": "FreeTubeApp/FreeTube",
       "reason": "no matching tar.gz/zip/AppImage release asset"
@@ -705,16 +933,8 @@
       "reason": "no matching tar.gz/zip/AppImage release asset"
     },
     {
-      "repo": "zulip/zulip-desktop",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_moe9bsv6/Zulip-5.14.3-x86_64.AppImage\n"
-    },
-    {
       "repo": "element-hq/element-desktop",
       "reason": "no matching tar.gz/zip/AppImage release asset"
-    },
-    {
-      "repo": "mockoon/mockoon",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_4exvdv4f/mockoon-9.12.0.x86_64.AppImage\n"
     },
     {
       "repo": "responsively-org/responsively-app",
@@ -723,10 +943,6 @@
     {
       "repo": "janhq/jan",
       "reason": "no Electron fuse wire or app.asar detected"
-    },
-    {
-      "repo": "CherryHQ/cherry-studio",
-      "reason": "no matching tar.gz/zip/AppImage release asset"
     },
     {
       "repo": "Mintplex-Labs/anything-llm",
@@ -739,10 +955,6 @@
     {
       "repo": "Kong/insomnia",
       "reason": "no matching tar.gz/zip/AppImage release asset"
-    },
-    {
-      "repo": "obsidianmd/obsidian-releases",
-      "reason": "unsquashfs failed (rc=1): FATAL ERROR: Can't find a valid SQUASHFS superblock on /tmp/asar_sc_ruta06z3/Obsidian-1.16.2.AppImage\n"
     }
   ]
 }
