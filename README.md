@@ -2,9 +2,7 @@
 
 [![CI](https://github.com/h4-labs/asar-census/actions/workflows/ci.yml/badge.svg)](https://github.com/h4-labs/asar-census/actions/workflows/ci.yml)
 
-**Pure-Go (`CGO_ENABLED=0`), zero-dependency Electron fuse wire & ASAR security auditor.**
-
-`asar-census` inspects packaged Electron executables (PE/ELF/Mach-O) and `resources/app.asar` archives completely offline — without launching Electron, extracting gigabytes to disk, or installing Node.js.
+Checks packaged Electron binaries (PE, ELF, Mach-O, AppImage) and `resources/app.asar` archives offline — without launching Electron, extracting files to disk, or installing Node.js.
 
 ## What It Checks
 
@@ -82,16 +80,12 @@ asar-census census /path/to/Applications
 
 - [2026 Open-Source Electron Fuse & ASAR Hardening Scorecard (27 Apps)](docs/electron-scorecard-2026-12.md) — reproducible offline audit (`scripts/run_scorecard.py` + `scripts/run_appimages.py`, full SHA-256 JSON in `docs/electron_scorecard_2026-12-23.json`). Across **27/27 (100%)** decoded fuse wires: **`15/27` keep `RunAsNode` enabled**, **`16/27` keep `NODE_OPTIONS` enabled**, **`15/27` keep `--inspect` enabled**, only **`5/27` enable `EnableEmbeddedAsarIntegrityValidation`**, only **`4/27` (`bitwarden/clients`, `toeverything/AFFiNE`, `RocketChat`, `lossless-cut`)** are fully hardened (**`2/27`** with cookie encryption too), and **`4/27` macOS builds** precede `CVE-2026-70597` fixes.
 
-## Honest Limits
+## Limitations
 
 - Static heuristic checks (`ASAR-005`, `ASAR-006`, `ASAR-007`) cannot replace dynamic IPC testing or manual review of heavily obfuscated bundles.
 - Electron version detection looks for embedded `Electron/<x.y.z>` strings; stripped or repackaged binaries without that string skip the version check.
 - `asar-census` does not extract or execute code from analyzed applications.
 
 ## License
-
-## Ecosystem
-
-`asar-census` JSON and SARIF 2.1.0 outputs feed directly into [`h4-labs/casegraph`](https://github.com/h4-labs/casegraph) (`casegraph auto`, [interactive demo](https://h4-labs.github.io/casegraph/workbench/)) to correlate Electron fuse gaps with YARA, secrets, and runtime telemetry.
 
 MIT — see [LICENSE](LICENSE).
