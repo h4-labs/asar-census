@@ -78,7 +78,7 @@ asar-census census /path/to/Applications
 
 ## Real-World Research
 
-- [2026 Open-Source Electron Fuse & ASAR Hardening Scorecard (27 Apps)](docs/electron-scorecard-2026-12.md) — reproducible offline audit (`scripts/run_scorecard.py` + `scripts/run_appimages.py`, full SHA-256 JSON in `docs/electron_scorecard_2026-12-23.json`). Across **27/27 (100%)** decoded fuse wires: **`15/27` keep `RunAsNode` enabled**, **`16/27` keep `NODE_OPTIONS` enabled**, **`15/27` keep `--inspect` enabled**, only **`5/27` enable `EnableEmbeddedAsarIntegrityValidation`**, only **`4/27` (`bitwarden/clients`, `toeverything/AFFiNE`, `RocketChat`, `lossless-cut`)** are fully hardened (**`2/27`** with cookie encryption too), and **`4/27` macOS builds** precede `CVE-2026-70597` fixes.
+- [Interactive Electron Fuse Scorecard Explorer](https://h4-labs.github.io/asar-census/) · [Markdown Report (27 Apps)](docs/electron-scorecard-2026-12.md) · [CSV](docs/electron_scorecard_2026-12-23.csv) · [Raw JSON (SHA-256)](docs/electron_scorecard_2026-12-23.json) — reproducible offline audit (`scripts/run_scorecard.py` + `scripts/run_appimages.py` + `scripts/build_scorecard_site.py`). Across **27/27 (100%)** decoded fuse wires: **`15/27` keep `RunAsNode` enabled**, **`16/27` keep `NODE_OPTIONS` enabled**, **`15/27` keep `--inspect` enabled**, only **`5/27` enable `EnableEmbeddedAsarIntegrityValidation`**, only **`4/27` (`bitwarden/clients`, `toeverything/AFFiNE`, `RocketChat`, `lossless-cut`)** are fully hardened (**`2/27`** with cookie encryption too), and **`4/27` macOS builds** precede `CVE-2026-70597` fixes.
 
 ## Limitations
 

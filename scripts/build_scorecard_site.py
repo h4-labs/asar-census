@@ -1,0 +1,404 @@
+#!/usr/bin/env python3
+"""Generate CSV export and zero-CDN interactive HTML explorer for the Electron Fuse Scorecard."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import shutil
+
+FUSE_KEYS = [
+    "RunAsNode",
+    "EnableNodeOptionsEnvironmentVariable",
+    "EnableNodeCliInspectArguments",
+    "EnableEmbeddedAsarIntegrityValidation",
+    "OnlyLoadAppFromAsar",
+    "EnableCookieEncryption",
+    "GrantFileProtocolExtraPrivileges",
+]
+
+
+def parse_ver(v: str) -> tuple[int, int, int]:
+    parts = (v or "0.0.0").split(".")
+    nums = []
+    for p in parts[:3]:
+        try:
+            nums.append(int(p))
+        except ValueError:
+            nums.append(0)
+    while len(nums) < 3:
+        nums.append(0)
+    return (nums[0], nums[1], nums[2])
+
+
+def precedes_cve_2026_70597(ver: str) -> bool:
+    t = parse_ver(ver)
+    if t == (0, 0, 0):
+        return False
+    if t[0] < 39:
+        return True
+    if t[0] == 39:
+        return t < (39, 8, 8)
+    if t[0] == 40:
+        return t < (40, 9, 0)
+    if t[0] == 41:
+        return t < (41, 2, 1)
+    return False
+
+
+def is_fully_hardened(fuses: dict[str, str]) -> bool:
+    return (
+        fuses.get("RunAsNode") == "DISABLED"
+        and fuses.get("EnableNodeOptionsEnvironmentVariable") == "DISABLED"
+        and fuses.get("EnableNodeCliInspectArguments") == "DISABLED"
+        and fuses.get("EnableEmbeddedAsarIntegrityValidation") == "ENABLED"
+        and fuses.get("OnlyLoadAppFromAsar") == "ENABLED"
+    )
+
+
+def build_csv(results: list[dict], out_csv: str) -> None:
+    os.makedirs(os.path.dirname(os.path.abspath(out_csv)), exist_ok=True)
+    fields = [
+        "repo", "tag", "publishedAt", "platform", "asset", "sizeMB", "sha256",
+        "electronVersion", "fuseWireFound", "fullyHardened", "precedesCVE202670597",
+        *FUSE_KEYS, "asarFiles", "unpackedFiles",
+    ]
+    with open(out_csv, "w", newline="", encoding="utf-8") as cf:
+        w = csv.DictWriter(cf, fieldnames=fields)
+        w.writeheader()
+        for r in sorted(results, key=lambda x: x["repo"].lower()):
+            fuses = r.get("fuses") or {}
+            ver = r.get("electronVersion") or ""
+            row = {
+                "repo": r.get("repo", ""),
+                "tag": r.get("tag", ""),
+                "publishedAt": r.get("publishedAt", ""),
+                "platform": r.get("platform", ""),
+                "asset": r.get("asset", ""),
+                "sizeMB": r.get("sizeMB", ""),
+                "sha256": r.get("sha256", ""),
+                "electronVersion": ver,
+                "fuseWireFound": int(bool(r.get("fuseWireFound"))),
+                "fullyHardened": int(is_fully_hardened(fuses)),
+                "precedesCVE202670597": int(precedes_cve_2026_70597(ver)),
+                "asarFiles": r.get("asarFiles", 0),
+                "unpackedFiles": r.get("unpackedFiles", 0),
+            }
+            for fk in FUSE_KEYS:
+                row[fk] = fuses.get(fk, "N/A")
+            w.writerow(row)
+
+
+def build_html(scorecard: dict, out_html: str) -> None:
+    # Strip raw ASAR-* heuristic counts from the public visual matrix (raw JSON link preserves them).
+    slim_rows = []
+    for r in scorecard.get("results", []):
+        fuses = r.get("fuses") or {}
+        ver = r.get("electronVersion") or ""
+        slim_rows.append({
+            "repo": r.get("repo", ""),
+            "tag": r.get("tag", ""),
+            "publishedAt": (r.get("publishedAt") or "")[:10],
+            "platform": r.get("platform", ""),
+            "asset": r.get("asset", ""),
+            "sizeMB": r.get("sizeMB", 0),
+            "sha256": r.get("sha256", ""),
+            "electronVersion": ver,
+            "fuses": {k: fuses.get(k, "N/A") for k in FUSE_KEYS},
+            "hardened": is_fully_hardened(fuses),
+            "cvePre": precedes_cve_2026_70597(ver),
+            "cveMac": precedes_cve_2026_70597(ver) and r.get("platform") == "macos",
+            "asarFiles": r.get("asarFiles", 0),
+        })
+    embedded = json.dumps({
+        "generatedAt": scorecard.get("generatedAt", ""),
+        "appsAudited": len(slim_rows),
+        "rows": slim_rows,
+    }).replace("</", "<\\/")
+
+    html = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electron Fuse Hardening Scorecard (2026-12) — asar-census</title>
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--border:#30363d;--fg:#e6edf3;--muted:#8b949e;
+  --good:#2ea043;--bad:#f85149;--warn:#d29922;--accent:#58a6ff;--code:#1f242c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:-0.01em}
+.sub{color:var(--muted);margin:0;font-size:13px}
+.links a{color:var(--accent);text-decoration:none;margin-left:14px;font-size:13px}
+.links a:hover{text-decoration:underline}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px 14px}
+.kpi .val{font-size:24px;font-weight:700;line-height:1.15}
+.kpi .lbl{color:var(--muted);font-size:12px;margin-top:4px}
+.kpi.bad .val{color:var(--bad)}
+.kpi.good .val{color:var(--good)}
+.kpi.warn .val{color:var(--warn)}
+.bars{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 24px}
+.bar-row{font-size:12px}
+.bar-head{display:flex;justify-content:space-between;margin-bottom:4px}
+.bar-track{height:8px;background:var(--code);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input[type=search]{background:var(--panel);border:1px solid var(--border);color:var(--fg);padding:7px 10px;border-radius:6px;min-width:240px;font-size:13px}
+button.chip{background:var(--panel);border:1px solid var(--border);color:var(--fg);padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
+button.chip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:var(--code);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0}
+th:hover{color:var(--fg)}
+tbody tr:hover{background:#1c2128}
+tbody tr:last-child td{border-bottom:none}
+a.repo{color:var(--accent);text-decoration:none;font-weight:500}
+a.repo:hover{text-decoration:underline}
+.badge{display:inline-block;padding:2px 6px;border-radius:4px;font-weight:600;font-size:11px}
+.b-good{background:rgba(46,160,67,.18);color:#56d364}
+.b-bad{background:rgba(248,81,73,.18);color:#ff7b72}
+.b-warn{background:rgba(210,153,34,.2);color:#e3b341}
+.b-na{background:rgba(139,148,158,.16);color:var(--muted)}
+.sha{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);font-size:11px}
+footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
+@media print{
+  :root{--bg:#fff;--panel:#fff;--border:#ccc;--fg:#111;--muted:#444;--code:#f3f4f6;--accent:#0969da}
+  .controls{display:none}
+  body{font-size:11px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Open-Source Electron Fuse Hardening Scorecard</h1>
+    <p class="sub" id="meta-line">Offline fuse-wire audit via asar-census (zero downloaded binaries executed)</p>
+  </div>
+  <div class="links">
+    <a href="electron_scorecard_2026-12-23.json">Raw JSON</a>
+    <a href="electron_scorecard_2026-12-23.csv">CSV</a>
+    <a href="https://github.com/h4-labs/asar-census">GitHub</a>
+  </div>
+</header>
+
+<section class="kpis" id="kpis"></section>
+<section class="bars" id="bars"></section>
+
+<section class="controls">
+  <input id="q" type="search" placeholder="Filter repo, tag, Electron version..." autocomplete="off">
+  <button class="chip active" data-filter="all">All (27)</button>
+  <button class="chip" data-filter="hardened">Fully Hardened</button>
+  <button class="chip" data-filter="runasnode">RunAsNode ON</button>
+  <button class="chip" data-filter="nodeopts">NODE_OPTIONS ON</button>
+  <button class="chip" data-filter="noasar">No ASAR Integrity</button>
+  <button class="chip" data-filter="cvemac">macOS &lt; CVE-2026-70597 fix</button>
+  <button class="chip" data-filter="linux">Linux</button>
+  <button class="chip" data-filter="macos">macOS</button>
+  <button class="chip" data-filter="windows">Windows</button>
+</section>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th data-sort="repo">Repository</th>
+      <th data-sort="tag">Release</th>
+      <th data-sort="platform">OS</th>
+      <th data-sort="electronVersion">Electron</th>
+      <th data-sort="RunAsNode">RunAsNode</th>
+      <th data-sort="EnableNodeOptionsEnvironmentVariable">NODE_OPTIONS</th>
+      <th data-sort="EnableNodeCliInspectArguments">--inspect</th>
+      <th data-sort="EnableEmbeddedAsarIntegrityValidation">AsarIntegrity</th>
+      <th data-sort="OnlyLoadAppFromAsar">OnlyLoadAsar</th>
+      <th data-sort="EnableCookieEncryption">CookieEnc</th>
+      <th data-sort="GrantFileProtocolExtraPrivileges">FileProtoExtra</th>
+      <th>Archive SHA-256</th>
+    </tr>
+  </thead>
+  <tbody id="tbody"></tbody>
+</table>
+</div>
+
+<footer>
+  <strong>Methodology:</strong> Official public GitHub Release archives (.tar.gz, .zip, Type-2 AppImage) were hashed with SHA-256, scanned statically for the Electron Fuse v1 sentinel (<code>dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX</code>), and immediately deleted. No binaries were executed. <code>VSCodium</code> intentionally keeps <code>RunAsNode</code> enabled for its extension host. <code>vercel/hyper</code> (20.3.6) and <code>upscayl/upscayl</code> (27.3.10) predate the <code>GrantFileProtocolExtraPrivileges</code> fuse slot. Static <code>ASAR-*</code> heuristic counts remain in the raw JSON only because minified bundles require manual review.
+</footer>
+</main>
+<script>
+const DATA = __EMBEDDED_JSON__;
+const ROWS = DATA.rows || [];
+let activeFilter = "all";
+let sortKey = "hardened";
+let sortDir = -1;
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function fuseBadge(key, val){
+  if (val !== "ENABLED" && val !== "DISABLED") {
+    return '<span class="badge b-na">N/A</span>';
+  }
+  const goodWhenEnabled = (key === "EnableEmbeddedAsarIntegrityValidation" || key === "OnlyLoadAppFromAsar" || key === "EnableCookieEncryption");
+  const isGood = goodWhenEnabled ? val === "ENABLED" : val === "DISABLED";
+  return '<span class="badge ' + (isGood ? "b-good" : "b-bad") + '">' + val + '</span>';
+}
+
+function parseVer(v){
+  const p = String(v || "0.0.0").split(".").map(x => parseInt(x, 10) || 0);
+  return (p[0] || 0) * 1e6 + (p[1] || 0) * 1e3 + (p[2] || 0);
+}
+
+function renderSummary(){
+  const n = ROWS.length;
+  const count = fn => ROWS.filter(fn).length;
+  const hardened = count(r => r.hardened);
+  const runAs = count(r => r.fuses.RunAsNode === "ENABLED");
+  const nodeOpts = count(r => r.fuses.EnableNodeOptionsEnvironmentVariable === "ENABLED");
+  const inspect = count(r => r.fuses.EnableNodeCliInspectArguments === "ENABLED");
+  const asarInt = count(r => r.fuses.EnableEmbeddedAsarIntegrityValidation === "ENABLED");
+  const onlyAsar = count(r => r.fuses.OnlyLoadAppFromAsar === "ENABLED");
+  const cookie = count(r => r.fuses.EnableCookieEncryption === "ENABLED");
+  const cveMac = count(r => r.cveMac);
+
+  document.getElementById("meta-line").textContent =
+    "Generated " + DATA.generatedAt + " · " + n + "/" + n + " Electron fuse wires decoded · zero binaries executed";
+
+  const allChip = document.querySelector('[data-filter="all"]');
+  if (allChip) allChip.textContent = "All (" + n + ")";
+
+  document.getElementById("kpis").innerHTML = [
+    ["good", hardened + " / " + n, "Fully hardened (" + (100*hardened/n).toFixed(1) + "%)"],
+    ["bad", runAs + " / " + n, "RunAsNode ENABLED (" + (100*runAs/n).toFixed(1) + "%)"],
+    ["bad", nodeOpts + " / " + n, "NODE_OPTIONS ENABLED (" + (100*nodeOpts/n).toFixed(1) + "%)"],
+    ["warn", asarInt + " / " + n, "ASAR Integrity ENABLED (" + (100*asarInt/n).toFixed(1) + "%)"],
+    ["bad", cveMac + " / " + n, "macOS < CVE-2026-70597 fix"],
+  ].map(([cls, val, lbl]) =>
+    '<div class="kpi ' + cls + '"><div class="val">' + esc(val) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'
+  ).join("");
+
+  const bars = [
+    ["RunAsNode ENABLED (risk)", runAs, "var(--bad)"],
+    ["NODE_OPTIONS ENABLED (risk)", nodeOpts, "var(--bad)"],
+    ["--inspect ENABLED (risk)", inspect, "var(--bad)"],
+    ["OnlyLoadAppFromAsar ENABLED", onlyAsar, "var(--good)"],
+    ["ASAR Integrity ENABLED", asarInt, "var(--good)"],
+    ["EnableCookieEncryption ENABLED", cookie, "var(--good)"],
+  ];
+  document.getElementById("bars").innerHTML = bars.map(([lbl, c, col]) => {
+    const pct = (100 * c / n).toFixed(1);
+    return '<div class="bar-row"><div class="bar-head"><span>' + esc(lbl) + '</span><span>' + c + '/' + n + ' (' + pct + '%)</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div></div>';
+  }).join("");
+}
+
+function matchesFilter(r, q){
+  if (q && !(r.repo + " " + r.tag + " " + r.electronVersion + " " + r.platform).toLowerCase().includes(q)) return false;
+  switch (activeFilter) {
+    case "hardened": return r.hardened;
+    case "runasnode": return r.fuses.RunAsNode === "ENABLED";
+    case "nodeopts": return r.fuses.EnableNodeOptionsEnvironmentVariable === "ENABLED";
+    case "noasar": return r.fuses.EnableEmbeddedAsarIntegrityValidation !== "ENABLED";
+    case "cvemac": return r.cveMac;
+    case "linux":
+    case "macos":
+    case "windows": return r.platform === activeFilter;
+    default: return true;
+  }
+}
+
+function renderTable(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const filtered = ROWS.filter(r => matchesFilter(r, q)).slice().sort((a, b) => {
+    if (sortKey === "hardened") {
+      if (a.hardened !== b.hardened) return ((a.hardened ? 1 : 0) - (b.hardened ? 1 : 0)) * sortDir;
+      return a.repo.localeCompare(b.repo);
+    }
+    if (sortKey === "electronVersion") {
+      return (parseVer(a.electronVersion) - parseVer(b.electronVersion)) * sortDir;
+    }
+    const av = a.fuses && sortKey in a.fuses ? a.fuses[sortKey] : (a[sortKey] || "");
+    const bv = b.fuses && sortKey in b.fuses ? b.fuses[sortKey] : (b[sortKey] || "");
+    return String(av).localeCompare(String(bv)) * sortDir;
+  });
+  document.getElementById("tbody").innerHTML = filtered.map(r => {
+    const verBadge = r.cveMac
+      ? '<span class="badge b-bad" title="macOS build precedes CVE-2026-70597 fix">' + esc(r.electronVersion) + ' *</span>'
+      : (r.cvePre ? '<span class="badge b-warn" title="EOL Electron branch (<39.8.8)">' + esc(r.electronVersion) + '</span>' : esc(r.electronVersion));
+    const url = "https://github.com/" + encodeURI(r.repo);
+    const shaShort = (r.sha256 || "").slice(0, 12);
+    return '<tr>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a>' +
+      (r.hardened ? ' <span class="badge b-good">OK</span>' : '') + '</td>' +
+      '<td>' + esc(r.tag) + '</td>' +
+      '<td>' + esc(r.platform) + '</td>' +
+      '<td>' + verBadge + '</td>' +
+      '<td>' + fuseBadge("RunAsNode", r.fuses.RunAsNode) + '</td>' +
+      '<td>' + fuseBadge("EnableNodeOptionsEnvironmentVariable", r.fuses.EnableNodeOptionsEnvironmentVariable) + '</td>' +
+      '<td>' + fuseBadge("EnableNodeCliInspectArguments", r.fuses.EnableNodeCliInspectArguments) + '</td>' +
+      '<td>' + fuseBadge("EnableEmbeddedAsarIntegrityValidation", r.fuses.EnableEmbeddedAsarIntegrityValidation) + '</td>' +
+      '<td>' + fuseBadge("OnlyLoadAppFromAsar", r.fuses.OnlyLoadAppFromAsar) + '</td>' +
+      '<td>' + fuseBadge("EnableCookieEncryption", r.fuses.EnableCookieEncryption) + '</td>' +
+      '<td>' + fuseBadge("GrantFileProtocolExtraPrivileges", r.fuses.GrantFileProtocolExtraPrivileges) + '</td>' +
+      '<td class="sha" title="' + esc(r.sha256) + '">' + esc(shaShort) + '</td>' +
+      '</tr>';
+  }).join("");
+}
+
+document.getElementById("q").addEventListener("input", renderTable);
+document.querySelectorAll("button.chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    renderTable();
+  });
+});
+document.querySelectorAll("th[data-sort]").forEach(th => {
+  th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    if (sortKey === k) sortDir *= -1;
+    else { sortKey = k; sortDir = 1; }
+    renderTable();
+  });
+});
+renderSummary();
+renderTable();
+</script>
+</body>
+</html>
+""".replace("__EMBEDDED_JSON__", embedded)
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_html)), exist_ok=True)
+    with open(out_html, "w", encoding="utf-8") as fh:
+        fh.write(html)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json-in", default="docs/electron_scorecard_2026-12-23.json")
+    ap.add_argument("--csv-out", default="docs/electron_scorecard_2026-12-23.csv")
+    ap.add_argument("--site-dir", default="docs/site")
+    args = ap.parse_args()
+
+    scorecard = json.load(open(args.json_in, "r", encoding="utf-8"))
+    build_csv(scorecard.get("results", []), args.csv_out)
+    build_html(scorecard, os.path.join(args.site_dir, "index.html"))
+    shutil.copy2(args.json_in, os.path.join(args.site_dir, os.path.basename(args.json_in)))
+    shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
+    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

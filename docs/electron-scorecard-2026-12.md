@@ -25,7 +25,7 @@ python3 scripts/run_appimages.py --bin /tmp/asar-census --scorecard docs/electro
 | Electron `< 39.8.8 / 40.9.0 / 41.2.1` (**macOS builds** — `CVE-2026-70597`) | 4 / 27 | 14.8% |
 | **Fully hardened** (exec/debug disabled + both ASAR integrity fuses enabled) | **4 / 27** | **14.8%** |
 
-*(Note: `vercel/hyper v3.4.1` ships Electron `20.3.6`, which predates the `GrantFileProtocolExtraPrivileges` fuse slot.)*
+*(Note: `vercel/hyper v3.4.1` (`20.3.6`) and `upscayl/upscayl v2.15.0` (`27.3.10`) predate the `GrantFileProtocolExtraPrivileges` fuse slot; see raw JSON for exact per-slot values.)*
 
 ## Per-App Fuse Matrix
 
