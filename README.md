@@ -90,4 +90,8 @@ asar-census census /path/to/Applications
 
 ## License
 
+## Ecosystem
+
+`asar-census` JSON and SARIF 2.1.0 outputs feed directly into [`h4-labs/casegraph`](https://github.com/h4-labs/casegraph) (`casegraph auto`, [interactive demo](https://h4-labs.github.io/casegraph/workbench/)) to correlate Electron fuse gaps with YARA, secrets, and runtime telemetry.
+
 MIT — see [LICENSE](LICENSE).
