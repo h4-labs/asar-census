@@ -131,7 +131,7 @@ def build_html(scorecard: dict, out_html: str) -> None:
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-main{max-width:1280px;margin:0 auto;padding:24px 20px 48px}
+main{max-width:1460px;margin:0 auto;padding:24px 16px 48px}
 header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px}
 h1{font-size:22px;margin:0 0 6px;letter-spacing:-0.01em}
 .sub{color:var(--muted);margin:0;font-size:13px}
@@ -154,11 +154,13 @@ input[type=search]{background:var(--panel);border:1px solid var(--border);color:
 button.chip{background:var(--panel);border:1px solid var(--border);color:var(--fg);padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
 button.chip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-th{background:var(--code);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:var(--code);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;z-index:2}
+th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);z-index:1;border-right:1px solid var(--border)}
+th:first-child{background:var(--code);z-index:3}
 th:hover{color:var(--fg)}
-tbody tr:hover{background:#1c2128}
+tbody tr:hover,tbody tr:hover td:first-child{background:#1c2128}
 tbody tr:last-child td{border-bottom:none}
 a.repo{color:var(--accent);text-decoration:none;font-weight:500}
 a.repo:hover{text-decoration:underline}
@@ -215,13 +217,13 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
       <th data-sort="platform">OS</th>
       <th data-sort="electronVersion">Electron</th>
       <th data-sort="RunAsNode">RunAsNode</th>
-      <th data-sort="EnableNodeOptionsEnvironmentVariable">NODE_OPTIONS</th>
+      <th data-sort="EnableNodeOptionsEnvironmentVariable">NODE_OPTS</th>
       <th data-sort="EnableNodeCliInspectArguments">--inspect</th>
-      <th data-sort="EnableEmbeddedAsarIntegrityValidation">AsarIntegrity</th>
-      <th data-sort="OnlyLoadAppFromAsar">OnlyLoadAsar</th>
-      <th data-sort="EnableCookieEncryption">CookieEnc</th>
-      <th data-sort="GrantFileProtocolExtraPrivileges">FileProtoExtra</th>
-      <th>Archive SHA-256</th>
+      <th data-sort="EnableEmbeddedAsarIntegrityValidation">AsarInt</th>
+      <th data-sort="OnlyLoadAppFromAsar">OnlyAsar</th>
+      <th data-sort="EnableCookieEncryption">Cookie</th>
+      <th data-sort="GrantFileProtocolExtraPrivileges">FileProto</th>
+      <th>SHA-256</th>
     </tr>
   </thead>
   <tbody id="tbody"></tbody>

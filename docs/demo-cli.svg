@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="462" viewBox="0 0 960 462" role="img" aria-label="asar-census demo (offline Electron fuse + ASAR audit)">
+<rect x="0" y="0" width="100%" height="100%" rx="10" fill="#0d1117" stroke="#30363d"/>
+<rect x="0" y="0" width="100%" height="32" rx="10" fill="#161b22"/>
+<rect x="0" y="20" width="100%" height="12" fill="#161b22"/>
+<line x1="0" y1="32" x2="100%" y2="32" stroke="#30363d"/>
+<circle cx="18" cy="16" r="5" fill="#f85149"/>
+<circle cx="34" cy="16" r="5" fill="#d29922"/>
+<circle cx="50" cy="16" r="5" fill="#2ea043"/>
+<text x="480.0" y="20" text-anchor="middle" fill="#8b949e" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12">asar-census demo (offline Electron fuse + ASAR audit)</text>
+<text x="20" y="58" xml:space="preserve" fill="#58a6ff" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">$ asar-census demo</text>
+<text x="20" y="76" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5"># asar-census Report</text>
+<text x="20" y="94" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5"></text>
+<text x="20" y="112" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">- **Target:** `synthetic-electron-app`</text>
+<text x="20" y="130" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">- **Electron Version:** `39.4.1`</text>
+<text x="20" y="148" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">- **Fuse Wire Found:** `true`</text>
+<text x="20" y="166" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">- **ASAR Files:** 3 (unpacked: 0)</text>
+<text x="20" y="184" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">- **Findings:** 11 (critical=3, high=4, medium=3, low=1)</text>
+<text x="20" y="202" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5"></text>
+<text x="20" y="220" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| Severity | Rule | Location | Summary |</text>
+<text x="20" y="238" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| --- | --- | --- | --- |</text>
+<text x="20" y="256" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| LOW | `FUSE-CVE-2026-70597` | `synthetic/app.exe` | Possible Outdated Electron Version (Low Confidence) |</text>
+<text x="20" y="274" xml:space="preserve" fill="#e3b341" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| HIGH | `FUSE-001` | `synthetic/app.exe` | RunAsNode Fuse Enabled (ELECTRON_RUN_AS_NODE) |</text>
+<text x="20" y="292" xml:space="preserve" fill="#e3b341" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| HIGH | `FUSE-002` | `synthetic/app.exe` | EnableNodeOptionsEnvironmentVariable Fuse Enabled |</text>
+<text x="20" y="310" xml:space="preserve" fill="#e3b341" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| HIGH | `FUSE-003` | `synthetic/app.exe` | EnableNodeCliInspectArguments Fuse Enabled |</text>
+<text x="20" y="328" xml:space="preserve" fill="#ff7b72" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| CRITICAL | `FUSE-004` | `synthetic/app.exe` | ASAR Integrity Bypass (OnlyLoadAppFromAsar Disabled) |</text>
+<text x="20" y="346" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| MEDIUM | `FUSE-005` | `synthetic/app.exe` | Cookie Encryption Fuse Disabled |</text>
+<text x="20" y="364" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| MEDIUM | `FUSE-006` | `synthetic/app.exe` | GrantFileProtocolExtraPrivileges Fuse Enabled |</text>
+<text x="20" y="382" xml:space="preserve" fill="#e6edf3" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| MEDIUM | `ASAR-006` | `preload.js` | Overbroad contextBridge Exposure |</text>
+<text x="20" y="400" xml:space="preserve" fill="#ff7b72" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| CRITICAL | `ASAR-001` | `main.js` | nodeIntegration Enabled in Renderer |</text>
+<text x="20" y="418" xml:space="preserve" fill="#ff7b72" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| CRITICAL | `ASAR-002` | `main.js` | contextIsolation Disabled |</text>
+<text x="20" y="436" xml:space="preserve" fill="#e3b341" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5">| HIGH | `ASAR-005` | `main.js` | Unvalidated shell.openExternal Call |</text>
+</svg>

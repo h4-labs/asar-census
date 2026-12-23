@@ -4,6 +4,8 @@
 
 Checks packaged Electron binaries (PE, ELF, Mach-O, AppImage) and `resources/app.asar` archives offline — without launching Electron, extracting files to disk, or installing Node.js.
 
+![asar-census demo terminal output](docs/demo-cli.svg)
+
 ## What It Checks
 
 - **Streaming Electron Fuse Wire Decoder (`internal/fuses`):**
