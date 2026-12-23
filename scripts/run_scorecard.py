@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Offline Electron Fuse & ASAR Hardening Scorecard runner.
 
-Downloads public open-source Electron desktop release archives (.tar.gz / .zip)
+Downloads public open-source Electron desktop release archives (.tar.gz / .zip / .AppImage)
 from official GitHub Releases, computes SHA-256, extracts strictly offline
-(NEVER executes any downloaded binary or script), runs `asar-census scan`,
-records aggregate fuse/version/rule metrics, and deletes the temporary archive.
+(AppImages extracted via `unsquashfs -o <offset>` — NEVER executes any downloaded binary),
+runs `asar-census scan`, records aggregate fuse/version/rule metrics, and deletes the archive.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ import datetime as dt
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -22,37 +21,41 @@ import urllib.request
 import zipfile
 
 CANDIDATE_REPOS = [
-    "mattermost/desktop",
-    "RocketChat/Rocket.Chat.Electron",
+    "toeverything/AFFiNE",
+    "jgraph/drawio-desktop",
+    "agalwood/Motrix",
     "Eugeny/tabby",
+    "electron/fiddle",
+    "ferdium/ferdium-app",
     "marktext/marktext",
     "balena-io/etcher",
-    "toeverything/AFFiNE",
     "logseq/logseq",
-    "electron/fiddle",
     "VSCodium/vscodium",
     "usebruno/bruno",
-    "Kong/insomnia",
-    "jgraph/drawio-desktop",
     "laurent22/joplin",
-    "element-hq/element-desktop",
-    "zulip/zulip-desktop",
-    "beekeeper-studio/beekeeper-studio",
-    "FreeTubeApp/FreeTube",
-    "mifi/lossless-cut",
-    "ferdium/ferdium-app",
     "vercel/hyper",
+    "mattermost/desktop",
+    "RocketChat/Rocket.Chat.Electron",
+    "standardnotes/app",
+    "mifi/lossless-cut",
+    "Heroic-Games-Launcher/HeroicGamesLauncher",
+    "redis/RedisInsight",
+    "actualbudget/actual",
+    "upscayl/upscayl",
+    "FreeTubeApp/FreeTube",
+    "beekeeper-studio/beekeeper-studio",
+    "zulip/zulip-desktop",
+    "element-hq/element-desktop",
     "mockoon/mockoon",
     "responsively-org/responsively-app",
-    "agalwood/Motrix",
-    "Heroic-Games-Launcher/HeroicGamesLauncher",
     "janhq/jan",
-    "redis/RedisInsight",
-    "upscayl/upscayl",
+    "CherryHQ/cherry-studio",
+    "Mintplex-Labs/anything-llm",
     "sindresorhus/caprine",
     "desktop/desktop",
+    "Kong/insomnia",
     "bitwarden/clients",
-    "signalapp/Signal-Desktop",
+    "obsidianmd/obsidian-releases",
 ]
 
 
@@ -67,30 +70,40 @@ def discover_asset(repo: str) -> dict | None:
         rel = json.loads(out)
     except Exception:
         return None
+    has_unsquashfs = subprocess.call(["which", "unsquashfs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
     assets = []
     for a in rel.get("assets") or []:
         name = a.get("name") or ""
         low = name.lower()
         size = int(a.get("size") or 0)
-        if size < 35_000_000 or size > 260_000_000:
+        if size < 35_000_000 or size > 320_000_000:
             continue
-        if not (low.endswith(".tar.gz") or low.endswith(".zip")):
+        is_arc = low.endswith(".tar.gz") or low.endswith(".zip")
+        is_appimg = has_unsquashfs and low.endswith(".appimage")
+        if not (is_arc or is_appimg):
             continue
-        if any(bad in low for bad in ("reh-", "symbol", "debug", "chromedriver", "ffmpeg", "source", "arm64", "aarch64", "armv7", "riscv", "ia32", "i386", "updater", "blockmap")):
+        if any(bad in low for bad in ("reh-", "symbol", "debug", "chromedriver", "ffmpeg", "source", "arm64", "aarch64", "armv7", "riscv", "ia32", "i386", "updater", "blockmap", "inso-")):
             continue
-        if not any(ok in low for ok in ("linux", "win", "darwin", "mac")):
+        if not is_appimg and not any(ok in low for ok in ("linux", "win", "darwin", "mac")):
             continue
-        # Prefer linux tar.gz/zip -> win zip -> darwin zip
-        prio = 0 if "linux" in low else (1 if "win" in low else 2)
-        assets.append((prio, size, name, a.get("browser_download_url")))
+        if "mac" in low or "darwin" in low:
+            plat = "macos"
+        elif "win" in low:
+            plat = "windows"
+        else:
+            plat = "linux"
+        # Prefer linux tar.gz/zip -> win zip -> macos zip -> AppImage
+        prio = 0 if (is_arc and plat == "linux") else (1 if (is_arc and plat == "windows") else (2 if (is_arc and plat == "macos") else 3))
+        assets.append((prio, size, plat, name, a.get("browser_download_url")))
     if not assets:
         return None
     assets.sort()
-    _, size, name, url = assets[0]
+    _, size, plat, name, url = assets[0]
     return {
         "repo": repo,
         "tag": rel.get("tag_name") or "",
         "publishedAt": rel.get("published_at") or "",
+        "platform": plat,
         "asset": name,
         "sizeBytes": size,
         "url": url,
@@ -100,7 +113,7 @@ def discover_asset(repo: str) -> dict | None:
 def download_with_sha256(url: str, dst: str) -> str:
     req = urllib.request.Request(url, headers={"User-Agent": "h4-labs-asar-census/0.2"})
     h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=180) as resp, open(dst, "wb") as f:
+    with urllib.request.urlopen(req, timeout=240) as resp, open(dst, "wb") as f:
         while True:
             chunk = resp.read(1 << 20)
             if not chunk:
@@ -110,8 +123,34 @@ def download_with_sha256(url: str, dst: str) -> str:
     return h.hexdigest()
 
 
+def find_squashfs_offset(path: str) -> int:
+    # Type-2 AppImages append a SquashFS image ("hsqs" magic) after the ELF runtime (first 4 MiB).
+    with open(path, "rb") as f:
+        head = f.read(4 << 20)
+    idx = 0
+    while True:
+        idx = head.find(b"hsqs", idx)
+        if idx < 0:
+            raise RuntimeError("squashfs magic not found in AppImage header")
+        if idx >= 4096:
+            return idx
+        idx += 4
+
+
 def safe_extract(archive_path: str, dst: str) -> None:
     low = archive_path.lower()
+    if low.endswith(".appimage"):
+        off = find_squashfs_offset(archive_path)
+        proc = subprocess.run(
+            ["unsquashfs", "-no-progress", "-f", "-o", str(off), "-d", dst, archive_path],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        # unsquashfs can return non-zero on symlink/device warnings under WSL1; accept if files were extracted.
+        if not os.listdir(dst):
+            raise RuntimeError(f"unsquashfs failed (rc={proc.returncode}): {proc.stderr[:200]}")
+        return
     if low.endswith(".zip"):
         with zipfile.ZipFile(archive_path, "r") as zf:
             for member in zf.infolist():
@@ -131,7 +170,6 @@ def safe_extract(archive_path: str, dst: str) -> None:
 
 
 def find_root_dir(extracted: str) -> str:
-    # If archive contains a single top-level directory, descend into it.
     entries = os.listdir(extracted)
     if len(entries) == 1:
         p = os.path.join(extracted, entries[0])
@@ -163,6 +201,7 @@ def summarize_result(meta: dict, sha256: str, scan: dict) -> dict:
         "repo": meta["repo"],
         "tag": meta["tag"],
         "publishedAt": meta["publishedAt"],
+        "platform": meta["platform"],
         "asset": meta["asset"],
         "sizeMB": round(meta["sizeBytes"] / 1e6, 1),
         "sha256": sha256,
@@ -190,7 +229,7 @@ def summarize_result(meta: dict, sha256: str, scan: dict) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", required=True)
-    ap.add_argument("--max-apps", type=int, default=15)
+    ap.add_argument("--max-apps", type=int, default=30)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -201,9 +240,9 @@ def main() -> int:
             break
         meta = discover_asset(repo)
         if not meta:
-            skipped.append({"repo": repo, "reason": "no matching tar.gz/zip release asset"})
+            skipped.append({"repo": repo, "reason": "no matching tar.gz/zip/AppImage release asset"})
             continue
-        print(f"[{len(results)+1}/{args.max_apps}] downloading {repo} {meta['tag']} ({meta['asset']}, {round(meta['sizeBytes']/1e6,1)} MB)...", flush=True)
+        print(f"[{len(results)+1}/{args.max_apps}] {repo} {meta['tag']} ({meta['platform']}, {meta['asset']}, {round(meta['sizeBytes']/1e6,1)} MB)...", flush=True)
         with tempfile.TemporaryDirectory(prefix="asar_sc_") as tmp:
             arc = os.path.join(tmp, meta["asset"])
             ext = os.path.join(tmp, "extracted")
@@ -216,16 +255,18 @@ def main() -> int:
                 scan = run_scan(args.bin, root_dir)
                 if not scan or (not (scan.get("fuses") or {}).get("found") and scan.get("asarFiles", 0) == 0):
                     skipped.append({"repo": repo, "reason": "no Electron fuse wire or app.asar detected"})
+                    print(f"  SKIP {repo}: no fuse wire or app.asar", flush=True)
                     continue
                 row = summarize_result(meta, sha, scan)
                 results.append(row)
                 print(
-                    f"  OK electron={row['electronVersion'] or '?'} "
+                    f"  OK plat={row['platform']} electron={row['electronVersion'] or '?'} "
                     f"RunAsNode={row['fuses']['RunAsNode']} "
                     f"NODE_OPT={row['fuses']['EnableNodeOptionsEnvironmentVariable']} "
+                    f"Inspect={row['fuses']['EnableNodeCliInspectArguments']} "
                     f"AsarInt={row['fuses']['EnableEmbeddedAsarIntegrityValidation']} "
                     f"OnlyAsar={row['fuses']['OnlyLoadAppFromAsar']} "
-                    f"asarFiles={row['asarFiles']} rules={row['ruleCounts']}",
+                    f"Cookie={row['fuses']['EnableCookieEncryption']}",
                     flush=True,
                 )
             except Exception as exc:

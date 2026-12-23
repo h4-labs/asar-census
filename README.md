@@ -67,7 +67,7 @@ asar-census census /path/to/Applications
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: h4-labs/asar-census@v0.2.1
+- uses: h4-labs/asar-census@v0.2.3
   with:
     path: "./dist/MyApp"
     format: sarif
@@ -80,7 +80,7 @@ asar-census census /path/to/Applications
 
 ## Real-World Research
 
-- [2026 Open-Source Electron Fuse & ASAR Hardening Scorecard (15 Apps)](docs/electron-scorecard-2026-12.md) — reproducible offline audit (`scripts/run_scorecard.py`, raw SHA-256 JSON in `docs/electron_scorecard_2026-12-23.json`). Highlights: `8/13` keep `RunAsNode` and `NODE_OPTIONS` enabled, only `2/13` enable `EnableEmbeddedAsarIntegrityValidation`, and `2/13` (`electron/fiddle 40.8.5`, `vercel/hyper 20.3.6`) ship Electron versions prior to `CVE-2026-70597` fixes.
+- [2026 Open-Source Electron Fuse & ASAR Hardening Scorecard (20 Apps)](docs/electron-scorecard-2026-12.md) — reproducible offline audit (`scripts/run_scorecard.py`, full SHA-256 JSON in `docs/electron_scorecard_2026-12-23.json`). Across **19/20** decoded fuse wires: **`12/19` keep `RunAsNode` and `NODE_OPTIONS` enabled**, only **`3/19` enable `EnableEmbeddedAsarIntegrityValidation`**, only **`2/19` (`bitwarden/clients`, `toeverything/AFFiNE`)** are fully hardened, and **`4/19` macOS builds** (`electron/fiddle 40.8.5`, `standardnotes/app 35.2.0`, `caprine 29.0.1`, `hyper 20.3.6`) precede `CVE-2026-70597` fixes.
 
 ## Honest Limits
 

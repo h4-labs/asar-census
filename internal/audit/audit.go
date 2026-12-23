@@ -409,12 +409,17 @@ func ScanTarget(target string) (*AppReport, error) {
 		if ierr != nil || info.Size() < 1<<20 {
 			return nil
 		}
-		ext := filepath.Ext(name)
+		ext := strings.ToLower(filepath.Ext(name))
+		skipExt := false
+		switch ext {
+		case ".asar", ".pak", ".dat", ".bin", ".so", ".node", ".wasm", ".map", ".js", ".mjs", ".cjs", ".ts", ".json", ".txt", ".html", ".css", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".zip", ".gz", ".xz", ".zst", ".plist", ".xml", ".yml", ".yaml", ".md", ".pdf", ".mp4", ".webm", ".db", ".sqlite", ".dll":
+			skipExt = true
+		}
 		if name == "electron framework" ||
 			strings.HasSuffix(name, ".exe") ||
 			strings.Contains(slash, "Contents/MacOS/") ||
-			(ext == "" && info.Size() >= 20<<20) ||
-			(info.Mode()&0o111 != 0 && ext == "") {
+			(!skipExt && info.Size() >= 20<<20) ||
+			(info.Mode()&0o111 != 0 && !skipExt) {
 			binCands = append(binCands, candBin{path: p, size: info.Size()})
 		}
 		return nil

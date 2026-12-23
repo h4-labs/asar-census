@@ -51,4 +51,19 @@ func TestScanTargetFindsMacOSFrameworkAndNonExecutableLinuxBinary(t *testing.T) 
 	if repLnx.Fuses == nil || !repLnx.Fuses.Found || repLnx.Fuses.ElectronVersion != "45.1.0" {
 		t.Fatalf("non-executable Linux Electron binary not detected: %+v", repLnx.Fuses)
 	}
+
+	// 3. Reverse-DNS Linux binary name (e.g., com.Mattermost.Desktop) without +x
+	rdns := t.TempDir()
+	bigRdns := make([]byte, 20<<20)
+	copy(bigRdns, makeFakeElectronBinary())
+	if err := os.WriteFile(filepath.Join(rdns, "com.Mattermost.Desktop"), bigRdns, 0644); err != nil {
+		t.Fatal(err)
+	}
+	repRdns, err := ScanTarget(rdns)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if repRdns.Fuses == nil || !repRdns.Fuses.Found || repRdns.Fuses.ElectronVersion != "45.1.0" {
+		t.Fatalf("reverse-DNS Linux binary not detected: %+v", repRdns.Fuses)
+	}
 }
