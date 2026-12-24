@@ -58,11 +58,39 @@ def is_fully_hardened(fuses: dict[str, str]) -> bool:
     )
 
 
+def fuse_grade(fuses: dict[str, str], ver: str) -> str:
+    if not fuses:
+        return "?"
+    if precedes_cve_2026_70597(ver):
+        return "F"
+    exec_off = (
+        fuses.get("RunAsNode") == "DISABLED"
+        and fuses.get("EnableNodeOptionsEnvironmentVariable") == "DISABLED"
+        and fuses.get("EnableNodeCliInspectArguments") == "DISABLED"
+    )
+    asar_int = fuses.get("EnableEmbeddedAsarIntegrityValidation") == "ENABLED"
+    only_asar = fuses.get("OnlyLoadAppFromAsar") == "ENABLED"
+    cookie = fuses.get("EnableCookieEncryption") == "ENABLED"
+    if exec_off and asar_int and only_asar and cookie:
+        return "A+"
+    if exec_off and asar_int and only_asar:
+        return "A"
+    if exec_off and only_asar:
+        return "B"
+    if exec_off:
+        return "C"
+    disabled_cnt = sum(
+        1 for k in ("RunAsNode", "EnableNodeOptionsEnvironmentVariable", "EnableNodeCliInspectArguments")
+        if fuses.get(k) == "DISABLED"
+    )
+    return "D" if disabled_cnt > 0 else "F"
+
+
 def build_csv(results: list[dict], out_csv: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(out_csv)), exist_ok=True)
     fields = [
         "repo", "tag", "publishedAt", "platform", "asset", "sizeMB", "sha256",
-        "electronVersion", "fuseWireFound", "fullyHardened", "precedesCVE202670597",
+        "electronVersion", "grade", "fuseWireFound", "fullyHardened", "precedesCVE202670597",
         *FUSE_KEYS, "asarFiles", "unpackedFiles",
     ]
     with open(out_csv, "w", newline="", encoding="utf-8") as cf:
@@ -80,6 +108,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
                 "sizeMB": r.get("sizeMB", ""),
                 "sha256": r.get("sha256", ""),
                 "electronVersion": ver,
+                "grade": fuse_grade(fuses, ver),
                 "fuseWireFound": int(bool(r.get("fuseWireFound"))),
                 "fullyHardened": int(is_fully_hardened(fuses)),
                 "precedesCVE202670597": int(precedes_cve_2026_70597(ver)),
@@ -106,6 +135,7 @@ def build_html(scorecard: dict, out_html: str) -> None:
             "sizeMB": r.get("sizeMB", 0),
             "sha256": r.get("sha256", ""),
             "electronVersion": ver,
+            "grade": fuse_grade(fuses, ver),
             "fuses": {k: fuses.get(k, "N/A") for k in FUSE_KEYS},
             "hardened": is_fully_hardened(fuses),
             "cvePre": precedes_cve_2026_70597(ver),
@@ -197,7 +227,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
 
 <section class="controls">
   <input id="q" type="search" placeholder="Filter repo, tag, Electron version..." autocomplete="off">
-  <button class="chip active" data-filter="all">All (27)</button>
+  <button class="chip active" data-filter="all">All</button>
+  <button class="chip" data-filter="gradea">Grade A+ / A</button>
   <button class="chip" data-filter="hardened">Fully Hardened</button>
   <button class="chip" data-filter="runasnode">RunAsNode ON</button>
   <button class="chip" data-filter="nodeopts">NODE_OPTIONS ON</button>
@@ -213,6 +244,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <thead>
     <tr>
       <th data-sort="repo">Repository</th>
+      <th data-sort="grade">Grade</th>
       <th data-sort="tag">Release</th>
       <th data-sort="platform">OS</th>
       <th data-sort="electronVersion">Electron</th>
@@ -304,9 +336,16 @@ function renderSummary(){
   }).join("");
 }
 
+const GRADE_RANK = {"A+":6,"A":5,"B":4,"C":3,"D":2,"F":1,"?":0};
+function gradeBadge(g){
+  const cls = (g === "A+" || g === "A") ? "b-good" : (g === "B" || g === "C" ? "b-warn" : (g === "D" || g === "F" ? "b-bad" : "b-na"));
+  return '<span class="badge ' + cls + '">' + esc(g || "?") + '</span>';
+}
+
 function matchesFilter(r, q){
-  if (q && !(r.repo + " " + r.tag + " " + r.electronVersion + " " + r.platform).toLowerCase().includes(q)) return false;
+  if (q && !(r.repo + " " + r.tag + " " + r.electronVersion + " " + r.platform + " " + (r.grade || "")).toLowerCase().includes(q)) return false;
   switch (activeFilter) {
+    case "gradea": return r.grade === "A+" || r.grade === "A";
     case "hardened": return r.hardened;
     case "runasnode": return r.fuses.RunAsNode === "ENABLED";
     case "nodeopts": return r.fuses.EnableNodeOptionsEnvironmentVariable === "ENABLED";
@@ -322,8 +361,14 @@ function matchesFilter(r, q){
 function renderTable(){
   const q = document.getElementById("q").value.trim().toLowerCase();
   const filtered = ROWS.filter(r => matchesFilter(r, q)).slice().sort((a, b) => {
+    if (sortKey === "grade") {
+      const diff = (GRADE_RANK[a.grade] || 0) - (GRADE_RANK[b.grade] || 0);
+      if (diff !== 0) return diff * sortDir;
+      return a.repo.localeCompare(b.repo);
+    }
     if (sortKey === "hardened") {
-      if (a.hardened !== b.hardened) return ((a.hardened ? 1 : 0) - (b.hardened ? 1 : 0)) * sortDir;
+      const diff = (GRADE_RANK[a.grade] || 0) - (GRADE_RANK[b.grade] || 0);
+      if (diff !== 0) return diff * sortDir;
       return a.repo.localeCompare(b.repo);
     }
     if (sortKey === "electronVersion") {
@@ -336,12 +381,12 @@ function renderTable(){
   document.getElementById("tbody").innerHTML = filtered.map(r => {
     const verBadge = r.cveMac
       ? '<span class="badge b-bad" title="macOS build precedes CVE-2026-70597 fix">' + esc(r.electronVersion) + ' *</span>'
-      : (r.cvePre ? '<span class="badge b-warn" title="EOL Electron branch (<39.8.8)">' + esc(r.electronVersion) + '</span>' : esc(r.electronVersion));
+      : (r.cvePre ? '<span class="badge b-warn" title="EOL Electron branch (<39.8.8 / 40.9.0 / 41.2.1)">' + esc(r.electronVersion) + '</span>' : esc(r.electronVersion));
     const url = "https://github.com/" + encodeURI(r.repo);
     const shaShort = (r.sha256 || "").slice(0, 12);
     return '<tr>' +
-      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a>' +
-      (r.hardened ? ' <span class="badge b-good">OK</span>' : '') + '</td>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
+      '<td>' + gradeBadge(r.grade) + '</td>' +
       '<td>' + esc(r.tag) + '</td>' +
       '<td>' + esc(r.platform) + '</td>' +
       '<td>' + verBadge + '</td>' +

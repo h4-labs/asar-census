@@ -59,6 +59,9 @@ asar-census demo
 asar-census scan --format markdown /path/to/App
 asar-census scan --format sarif --out electron.sarif /path/to/App
 
+# Emit a self-contained SVG hardening grade shield (A+ to F)
+asar-census badge --label "electron fuses" --out fuses.svg /path/to/App
+
 # Fleet census across a directory of Electron apps
 asar-census census /path/to/Applications
 ```
@@ -80,7 +83,7 @@ asar-census census /path/to/Applications
 
 ## Real-World Research
 
-- [Interactive Electron Fuse Scorecard Explorer](https://h4-labs.github.io/asar-census/) · [Markdown Report (**49 Apps**)](docs/electron-scorecard-2026-12.md) · [CSV](docs/electron_scorecard_2026-12-23.csv) · [Raw JSON (SHA-256)](docs/electron_scorecard_2026-12-23.json) — reproducible offline audit (`scripts/run_scorecard.py` + `scripts/expand_scorecard.py` + `scripts/build_scorecard_site.py`). Cross-checked **`9/9`** Fuse v1 slots against official `@electron/fuses` (`0` diffs on Linux ELF `Trilium` and Windows PE `WebCord`). Across **49/49 (100%)** decoded apps: **`32/49` (`65.3%`) keep `RunAsNode` enabled**, **`33/49` (`67.3%`) keep `NODE_OPTIONS` enabled**, **`32/49` (`65.3%`) keep `--inspect` enabled**, only **`8/49` (`16.3%`) enable `EnableEmbeddedAsarIntegrityValidation`**, only **`6/49` (`12.2%`)** are fully hardened (**`4/49`, `8.2%`** with cookie encryption too), and **`7/49` macOS builds** precede `CVE-2026-70597` fixes.
+- [Interactive Electron Fuse Scorecard Explorer](https://h4-labs.github.io/asar-census/) · [Markdown Report (**52 Apps**)](docs/electron-scorecard-2026-12.md) · [CSV](docs/electron_scorecard_2026-12-23.csv) · [Raw JSON (SHA-256)](docs/electron_scorecard_2026-12-23.json) — reproducible offline audit (`scripts/run_scorecard.py` + `scripts/expand_scorecard.py` + `scripts/build_scorecard_site.py`, SHA-256 deduplicated). Cross-checked **`9/9`** Fuse v1 slots against official `@electron/fuses` (`0` diffs on Linux ELF `Trilium` and Windows PE `WebCord`). Across **52/52 (100%)** decoded apps: **`34/52` (`65.4%`) keep `RunAsNode` enabled**, **`35/52` (`67.3%`) keep `NODE_OPTIONS` enabled**, **`34/52` (`65.4%`) keep `--inspect` enabled**, only **`8/52` (`15.4%`) enable `EnableEmbeddedAsarIntegrityValidation`**, only **`6/52` (`11.5%`)** are fully hardened (**`4/52`, `7.7%`** with cookie encryption too), and **`7/52` macOS builds** precede `CVE-2026-70597` fixes. Grade distribution: `A+`: 4 · `A`: 2 · `B`: 5 · `C`: 4 · `D`: 3 · `F`: 34.
 
 ## Limitations
 

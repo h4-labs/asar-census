@@ -124,13 +124,33 @@ def download_with_sha256(url: str, dst: str) -> str:
 
 
 def find_squashfs_offset(path: str) -> int:
-    # Type-2 AppImages append a SquashFS image ("hsqs" magic) after the ELF runtime (first 4 MiB).
+    # Type-2 AppImages append SquashFS ("hsqs") right after the ELF runtime.
+    # Parse ELF64 section headers (e_shoff + e_shnum * e_shentsize) when available
+    # so runtimes >4 MiB and false "hsqs" bytes inside ELF text sections are skipped.
+    import struct
+
+    file_size = os.path.getsize(path)
     with open(path, "rb") as f:
-        head = f.read(4 << 20)
+        hdr = f.read(64)
+        if len(hdr) >= 64 and hdr[:4] == b"\x7fELF" and hdr[4] == 2:
+            e_shoff = struct.unpack_from("<Q", hdr, 40)[0]
+            e_shentsize, e_shnum = struct.unpack_from("<HH", hdr, 58)
+            elf_end = e_shoff + e_shnum * e_shentsize
+            if 4096 <= elf_end < file_size:
+                f.seek(elf_end)
+                magic = f.read(8)
+                if magic[:4] == b"hsqs":
+                    return elf_end
+                if magic[:6] == b"DWARFS":
+                    raise RuntimeError("AppImage uses DwarFS payload (not SquashFS)")
+        f.seek(0)
+        head = f.read(min(file_size, 32 << 20))
     idx = 0
     while True:
         idx = head.find(b"hsqs", idx)
         if idx < 0:
+            if b"DWARFS" in head[: min(len(head), 4 << 20)]:
+                raise RuntimeError("AppImage uses DwarFS payload (not SquashFS)")
             raise RuntimeError("squashfs magic not found in AppImage header")
         if idx >= 4096:
             return idx

@@ -30,6 +30,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "scan":
 		return runScan(args[1:], stdout, stderr)
+	case "badge":
+		return runBadge(args[1:], stdout, stderr)
 	case "census":
 		return runCensus(args[1:], stdout, stderr)
 	case "demo":
@@ -52,15 +54,46 @@ func usage(w io.Writer) {
 
 Usage:
   asar-census scan [flags] <target>     Audit an Electron binary, app.asar, or installation directory
+  asar-census badge [flags] <target>    Emit an SVG Electron fuse hardening grade shield (A+ to F)
   asar-census census [flags] <root>     Audit every immediate subdirectory under <root> into a fleet matrix
   asar-census demo                      Run an offline synthetic Electron binary + app.asar demo
   asar-census version                   Print version`)
 }
 
+func runBadge(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("badge", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	label := fs.String("label", "electron fuses", "Left-side badge label")
+	outPath := fs.String("out", "", "Write SVG badge to file instead of stdout")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+	if fs.NArg() != 1 {
+		fmt.Fprintln(stderr, "asar-census badge requires exactly one target path")
+		return 2
+	}
+	rep, err := audit.ScanTarget(fs.Arg(0))
+	if err != nil {
+		fmt.Fprintf(stderr, "asar-census badge: %v\n", err)
+		return 1
+	}
+	grade, color, reason := fuses.Grade(rep.Fuses)
+	svg := fuses.RenderBadgeSVG(*label, grade, color, fmt.Sprintf("%s: %s (%s)", *label, grade, reason))
+	if *outPath != "" {
+		if err := os.WriteFile(*outPath, []byte(svg), 0o644); err != nil {
+			fmt.Fprintf(stderr, "asar-census badge: write %s: %v\n", *outPath, err)
+			return 1
+		}
+		return 0
+	}
+	_, _ = io.WriteString(stdout, svg)
+	return 0
+}
+
 func runScan(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	format := fs.String("format", "markdown", "Output format: markdown, json, or sarif")
+	format := fs.String("format", "markdown", "Output format: markdown, json, sarif, or badge")
 	outPath := fs.String("out", "", "Write report to file instead of stdout")
 	failOn := fs.String("fail-on", "high", "Exit 1 on findings at or above: critical, high, medium, low, none")
 	if err := fs.Parse(args); err != nil {
@@ -87,6 +120,9 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 		if err == nil {
 			out = append(out, '\n')
 		}
+	case "badge":
+		grade, color, reason := fuses.Grade(rep.Fuses)
+		out = []byte(fuses.RenderBadgeSVG("electron fuses", grade, color, fmt.Sprintf("electron fuses: %s (%s)", grade, reason)))
 	case "markdown", "md", "text":
 		out = []byte(report.FormatMarkdown(rep))
 	default:

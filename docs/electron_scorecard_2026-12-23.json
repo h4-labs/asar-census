@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T02:49:59Z",
-  "appsAudited": 49,
+  "generatedAt": "2026-12-24T03:11:14Z",
+  "appsAudited": 52,
   "results": [
     {
       "repo": "toeverything/AFFiNE",
@@ -1670,6 +1670,108 @@
       "criticalCount": 0,
       "highCount": 1,
       "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "Zettlr/Zettlr",
+      "tag": "v4.11.1",
+      "publishedAt": "2026-12-11T18:06:27Z",
+      "platform": "linux",
+      "asset": "Zettlr-4.11.1-x86_64.AppImage",
+      "sizeMB": 173.1,
+      "sha256": "226a949f4451732c65bdc527aabed02bb5ba7c522dd921c119102d786dd7c4c6",
+      "fuseWireFound": true,
+      "electronVersion": "44.12.0",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 431,
+      "unpackedFiles": 1,
+      "ruleCounts": {
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 0,
+      "mediumCount": 1,
+      "lowCount": 1
+    },
+    {
+      "repo": "johannesjo/super-productivity",
+      "tag": "v20.4.0",
+      "publishedAt": "2026-12-18T18:39:45Z",
+      "platform": "linux",
+      "asset": "superProductivity-x86_64.AppImage",
+      "sizeMB": 142.6,
+      "sha256": "e88aaffdbb12cfff6bcb7aec3ce01c1918422b5cf601aded636c701fda239025",
+      "fuseWireFound": true,
+      "electronVersion": "44.10.0",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 1522,
+      "unpackedFiles": 0,
+      "ruleCounts": {
+        "ASAR-005": 4,
+        "ASAR-007": 7,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 14,
+      "mediumCount": 2,
+      "lowCount": 1
+    },
+    {
+      "repo": "pear-devs/pear-desktop",
+      "tag": "v3.12.1",
+      "publishedAt": "2026-11-15T07:44:26Z",
+      "platform": "linux",
+      "asset": "YouTube-Music-3.12.1.AppImage",
+      "sizeMB": 141.8,
+      "sha256": "d3e09561bde57cc847d5c4adda5b44c65398439f1530fe5fc08229ad126d275e",
+      "fuseWireFound": true,
+      "electronVersion": "45.3.2",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "asarFiles": 259,
+      "unpackedFiles": 28,
+      "ruleCounts": {
+        "ASAR-006": 1,
+        "ASAR-007": 2,
+        "FUSE-001": 1,
+        "FUSE-002": 1,
+        "FUSE-003": 1,
+        "FUSE-005": 1,
+        "FUSE-006": 1,
+        "FUSE-007": 1
+      },
+      "criticalCount": 0,
+      "highCount": 5,
+      "mediumCount": 3,
       "lowCount": 1
     }
   ],
