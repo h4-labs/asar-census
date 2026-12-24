@@ -183,6 +183,10 @@ h1{font-size:22px;margin:0 0 6px;letter-spacing:-0.01em}
 input[type=search]{background:var(--panel);border:1px solid var(--border);color:var(--fg);padding:7px 10px;border-radius:6px;min-width:240px;font-size:13px}
 button.chip{background:var(--panel);border:1px solid var(--border);color:var(--fg);padding:6px 10px;border-radius:6px;font-size:12px;cursor:pointer}
 button.chip.active{background:var(--accent);color:#0d1117;border-color:var(--accent);font-weight:600}
+.cohorts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;font-size:12px;color:var(--muted)}
+.cohorts strong{margin-right:4px;color:var(--fg)}
+button.cohort{background:var(--code);border:1px solid var(--border);color:var(--fg);padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer}
+button.cohort.active{background:var(--good);color:#0d1117;border-color:var(--good);font-weight:600}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
 table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:6px 7px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
@@ -221,6 +225,13 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
     <a href="https://github.com/h4-labs/asar-census">GitHub</a>
   </div>
 </header>
+
+<section class="cohorts" aria-label="Cohort selector">
+  <strong>Cohort:</strong>
+  <button class="cohort active" data-cohort="all">All Releases</button>
+  <button class="cohort" data-cohort="2026">2026 Releases Only</button>
+  <button class="cohort" data-cohort="patched">Patched Electron Only (&ge; 39.8.8 / 40.9.0 / 41.2.1)</button>
+</section>
 
 <section class="kpis" id="kpis"></section>
 <section class="bars" id="bars"></section>
@@ -270,8 +281,15 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
 const DATA = __EMBEDDED_JSON__;
 const ROWS = DATA.rows || [];
 let activeFilter = "all";
+let activeCohort = "all";
 let sortKey = "hardened";
 let sortDir = -1;
+
+function cohortRows(){
+  if (activeCohort === "2026") return ROWS.filter(r => String(r.publishedAt || "").startsWith("2026"));
+  if (activeCohort === "patched") return ROWS.filter(r => !r.cvePre);
+  return ROWS;
+}
 
 function esc(s){
   return String(s == null ? "" : s)
@@ -294,8 +312,9 @@ function parseVer(v){
 }
 
 function renderSummary(){
-  const n = ROWS.length;
-  const count = fn => ROWS.filter(fn).length;
+  const pool = cohortRows();
+  const n = pool.length || 1;
+  const count = fn => pool.filter(fn).length;
   const hardened = count(r => r.hardened);
   const runAs = count(r => r.fuses.RunAsNode === "ENABLED");
   const nodeOpts = count(r => r.fuses.EnableNodeOptionsEnvironmentVariable === "ENABLED");
@@ -305,18 +324,26 @@ function renderSummary(){
   const cookie = count(r => r.fuses.EnableCookieEncryption === "ENABLED");
   const cveMac = count(r => r.cveMac);
 
+  const cLabel = activeCohort === "2026" ? "2026 releases" : (activeCohort === "patched" ? "patched Electron builds" : "all audited releases");
   document.getElementById("meta-line").textContent =
-    "Generated " + DATA.generatedAt + " · " + n + "/" + n + " Electron fuse wires decoded · zero binaries executed";
+    "Generated " + DATA.generatedAt + " · " + pool.length + "/" + ROWS.length + " shown (" + cLabel + ") · zero binaries executed";
 
   const allChip = document.querySelector('[data-filter="all"]');
-  if (allChip) allChip.textContent = "All (" + n + ")";
+  if (allChip) allChip.textContent = "All (" + pool.length + ")";
+
+  document.querySelectorAll("button.cohort").forEach(btn => {
+    const c = btn.dataset.cohort;
+    if (c === "all") btn.textContent = "All Releases (" + ROWS.length + ")";
+    else if (c === "2026") btn.textContent = "2026 Releases (" + ROWS.filter(r => String(r.publishedAt || "").startsWith("2026")).length + ")";
+    else if (c === "patched") btn.textContent = "Patched Electron (" + ROWS.filter(r => !r.cvePre).length + ")";
+  });
 
   document.getElementById("kpis").innerHTML = [
-    ["good", hardened + " / " + n, "Fully hardened (" + (100*hardened/n).toFixed(1) + "%)"],
-    ["bad", runAs + " / " + n, "RunAsNode ENABLED (" + (100*runAs/n).toFixed(1) + "%)"],
-    ["bad", nodeOpts + " / " + n, "NODE_OPTIONS ENABLED (" + (100*nodeOpts/n).toFixed(1) + "%)"],
-    ["warn", asarInt + " / " + n, "ASAR Integrity ENABLED (" + (100*asarInt/n).toFixed(1) + "%)"],
-    ["bad", cveMac + " / " + n, "macOS < CVE-2026-70597 fix"],
+    ["good", hardened + " / " + pool.length, "Fully hardened (" + (100*hardened/n).toFixed(1) + "%)"],
+    ["bad", runAs + " / " + pool.length, "RunAsNode ENABLED (" + (100*runAs/n).toFixed(1) + "%)"],
+    ["bad", nodeOpts + " / " + pool.length, "NODE_OPTIONS ENABLED (" + (100*nodeOpts/n).toFixed(1) + "%)"],
+    ["warn", asarInt + " / " + pool.length, "ASAR Integrity ENABLED (" + (100*asarInt/n).toFixed(1) + "%)"],
+    ["bad", cveMac + " / " + pool.length, "macOS < CVE-2026-70597 fix"],
   ].map(([cls, val, lbl]) =>
     '<div class="kpi ' + cls + '"><div class="val">' + esc(val) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'
   ).join("");
@@ -331,7 +358,7 @@ function renderSummary(){
   ];
   document.getElementById("bars").innerHTML = bars.map(([lbl, c, col]) => {
     const pct = (100 * c / n).toFixed(1);
-    return '<div class="bar-row"><div class="bar-head"><span>' + esc(lbl) + '</span><span>' + c + '/' + n + ' (' + pct + '%)</span></div>' +
+    return '<div class="bar-row"><div class="bar-head"><span>' + esc(lbl) + '</span><span>' + c + '/' + pool.length + ' (' + pct + '%)</span></div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div></div>';
   }).join("");
 }
@@ -360,7 +387,7 @@ function matchesFilter(r, q){
 
 function renderTable(){
   const q = document.getElementById("q").value.trim().toLowerCase();
-  const filtered = ROWS.filter(r => matchesFilter(r, q)).slice().sort((a, b) => {
+  const filtered = cohortRows().filter(r => matchesFilter(r, q)).slice().sort((a, b) => {
     if (sortKey === "grade") {
       const diff = (GRADE_RANK[a.grade] || 0) - (GRADE_RANK[b.grade] || 0);
       if (diff !== 0) return diff * sortDir;
@@ -403,6 +430,15 @@ function renderTable(){
 }
 
 document.getElementById("q").addEventListener("input", renderTable);
+document.querySelectorAll("button.cohort").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.cohort").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeCohort = btn.dataset.cohort;
+    renderSummary();
+    renderTable();
+  });
+});
 document.querySelectorAll("button.chip").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("button.chip").forEach(b => b.classList.remove("active"));
