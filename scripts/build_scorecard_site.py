@@ -263,7 +263,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
 </div>
 
 <footer>
-  <strong>Methodology:</strong> Official public GitHub Release archives (.tar.gz, .zip, Type-2 AppImage) were hashed with SHA-256, scanned statically for the Electron Fuse v1 sentinel (<code>dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX</code>), and immediately deleted. No binaries were executed. <code>VSCodium</code> intentionally keeps <code>RunAsNode</code> enabled for its extension host. <code>vercel/hyper</code> (20.3.6) and <code>upscayl/upscayl</code> (27.3.10) predate the <code>GrantFileProtocolExtraPrivileges</code> fuse slot. Static <code>ASAR-*</code> heuristic counts remain in the raw JSON only because minified bundles require manual review.
+  <strong>Methodology:</strong> Official public GitHub Release archives (.tar.gz, .zip, .deb, Type-2 AppImage) were hashed with SHA-256, scanned statically for the Electron Fuse v1 sentinel (<code>dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX</code>), and immediately deleted. No binaries were executed. <code>VSCodium</code> intentionally keeps <code>RunAsNode</code> enabled for its extension host. Older Electron 12–27 builds predate later Fuse v1 slots (<code>N/A</code>). Static <code>ASAR-*</code> heuristic counts remain in the raw JSON only because minified bundles require manual review.
 </footer>
 </main>
 <script>

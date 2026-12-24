@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Offline Electron Fuse & ASAR Hardening Scorecard runner.
 
-Downloads public open-source Electron desktop release archives (.tar.gz / .zip / .AppImage)
+Downloads public open-source Electron desktop release archives (.tar.gz / .zip / .deb / .AppImage)
 from official GitHub Releases, computes SHA-256, extracts strictly offline
-(AppImages extracted via `unsquashfs -o <offset>` — NEVER executes any downloaded binary),
+(AppImages via `unsquashfs -o <offset>`, .deb via `dpkg-deb -x` — NEVER executes any downloaded binary),
 runs `asar-census scan`, records aggregate fuse/version/rule metrics, and deletes the archive.
 """
 
@@ -71,6 +71,7 @@ def discover_asset(repo: str) -> dict | None:
     except Exception:
         return None
     has_unsquashfs = subprocess.call(["which", "unsquashfs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
+    has_dpkg_deb = subprocess.call(["which", "dpkg-deb"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0
     assets = []
     for a in rel.get("assets") or []:
         name = a.get("name") or ""
@@ -79,12 +80,13 @@ def discover_asset(repo: str) -> dict | None:
         if size < 35_000_000 or size > 320_000_000:
             continue
         is_arc = low.endswith(".tar.gz") or low.endswith(".zip")
+        is_deb = has_dpkg_deb and low.endswith(".deb")
         is_appimg = has_unsquashfs and low.endswith(".appimage")
-        if not (is_arc or is_appimg):
+        if not (is_arc or is_deb or is_appimg):
             continue
-        if any(bad in low for bad in ("reh-", "symbol", "debug", "chromedriver", "ffmpeg", "source", "arm64", "aarch64", "armv7", "riscv", "ia32", "i386", "updater", "blockmap", "inso-")):
+        if any(bad in low for bad in ("reh-", "symbol", "debug", "chromedriver", "ffmpeg", "source", "vendor", "arm64", "aarch64", "armv7", "armhf", "riscv", "ia32", "i386", "updater", "blockmap", "inso-")):
             continue
-        if not is_appimg and not any(ok in low for ok in ("linux", "win", "darwin", "mac")):
+        if not (is_appimg or is_deb) and not any(ok in low for ok in ("linux", "win", "darwin", "mac", "x64", "amd64", "x86_64")):
             continue
         if "mac" in low or "darwin" in low:
             plat = "macos"
@@ -92,8 +94,8 @@ def discover_asset(repo: str) -> dict | None:
             plat = "windows"
         else:
             plat = "linux"
-        # Prefer linux tar.gz/zip -> win zip -> macos zip -> AppImage
-        prio = 0 if (is_arc and plat == "linux") else (1 if (is_arc and plat == "windows") else (2 if (is_arc and plat == "macos") else 3))
+        # Prefer linux tar.gz/zip -> deb -> win zip -> macos zip -> AppImage
+        prio = 0 if (is_arc and plat == "linux") else (1 if is_deb else (2 if (is_arc and plat == "windows") else (3 if (is_arc and plat == "macos") else 4)))
         assets.append((prio, size, plat, name, a.get("browser_download_url")))
     if not assets:
         return None
@@ -159,6 +161,16 @@ def find_squashfs_offset(path: str) -> int:
 
 def safe_extract(archive_path: str, dst: str) -> None:
     low = archive_path.lower()
+    if low.endswith(".deb"):
+        proc = subprocess.run(
+            ["dpkg-deb", "-x", archive_path, dst],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if proc.returncode != 0 or not os.listdir(dst):
+            raise RuntimeError(f"dpkg-deb -x failed (rc={proc.returncode}): {proc.stderr[:200]}")
+        return
     if low.endswith(".appimage"):
         off = find_squashfs_offset(archive_path)
         proc = subprocess.run(
@@ -190,6 +202,14 @@ def safe_extract(archive_path: str, dst: str) -> None:
 
 
 def find_root_dir(extracted: str) -> str:
+    # Check standard .deb install roots (opt/<App>, usr/lib/<app>, usr/share/<app>)
+    for sub in ("opt", "usr/lib", "usr/share"):
+        p = os.path.join(extracted, sub)
+        if os.path.isdir(p):
+            for name in os.listdir(p):
+                cand = os.path.join(p, name)
+                if os.path.isdir(cand) and os.path.isdir(os.path.join(cand, "resources")):
+                    return cand
     entries = os.listdir(extracted)
     if len(entries) == 1:
         p = os.path.join(extracted, entries[0])

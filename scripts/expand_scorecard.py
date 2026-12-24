@@ -54,7 +54,6 @@ EXTRA_ELECTRON_CANDIDATES = [
     "LedgerHQ/ledger-live",
     "triliumnext/Trilium",
     "Automattic/simplenote-electron",
-    "th-ch/youtube-music",
     "pear-devs/pear-desktop",
     "Foundry376/Mailspring",
     "lutzroeder/netron",
@@ -82,6 +81,7 @@ def main() -> int:
 
     doc = json.load(open(args.scorecard, "r", encoding="utf-8"))
     existing = {r["repo"].lower() for r in doc.get("results", [])}
+    seen_sha = {r["sha256"] for r in doc.get("results", []) if r.get("sha256")}
     results = list(doc.get("results", []))
     skipped = list(doc.get("skipped", []))
 
@@ -100,6 +100,10 @@ def main() -> int:
             os.makedirs(ext, exist_ok=True)
             try:
                 sha = download_with_sha256(meta["url"], arc)
+                if sha in seen_sha:
+                    skipped.append({"repo": repo, "reason": f"duplicate sha256 ({sha[:12]})"})
+                    print(f"  SKIP {repo}: duplicate sha256 ({sha[:12]})", flush=True)
+                    continue
                 safe_extract(arc, ext)
                 os.remove(arc)
                 root_dir = find_root_dir(ext)
@@ -111,6 +115,7 @@ def main() -> int:
                 row = summarize_result(meta, sha, scan)
                 results.append(row)
                 existing.add(repo.lower())
+                seen_sha.add(sha)
                 print(
                     f"  OK plat={row['platform']} electron={row['electronVersion'] or '?'} "
                     f"RunAsNode={row['fuses']['RunAsNode']} NODE_OPT={row['fuses']['EnableNodeOptionsEnvironmentVariable']} "
