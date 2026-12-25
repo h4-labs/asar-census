@@ -37,8 +37,12 @@ runs:
 
     - name: Build asar-census CLI
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        go -C "${{ github.action_path }}" build -o "${RUNNER_TEMP}/asar-census" ./cmd/asar-census
+        BIN="${RUNNER_TEMP}/asar-census"
+        case "${RUNNER_OS:-}" in Windows) BIN="${BIN}.exe" ;; esac
+        go -C "$ACTION_PATH" build -o "$BIN" ./cmd/asar-census
 
     - name: Run asar-census
       shell: bash
@@ -49,15 +53,18 @@ runs:
         OUT: ${{ inputs.output }}
         TARGET: ${{ inputs.path }}
       run: |
+        BIN="${RUNNER_TEMP}/asar-census"
+        case "${RUNNER_OS:-}" in Windows) BIN="${BIN}.exe" ;; esac
         if [ "$MODE" = "scan" ]; then
-          "${RUNNER_TEMP}/asar-census" scan \
+          "$BIN" scan \
             --format "$FORMAT" \
             --fail-on "$FAIL_ON" \
             --out "$OUT" \
-            "$TARGET"
+            -- "$TARGET"
         else
-          "${RUNNER_TEMP}/asar-census" "$MODE" \
+          "$BIN" "$MODE" \
             --format "$FORMAT" \
+            --fail-on "$FAIL_ON" \
             --out "$OUT" \
-            "$TARGET"
+            -- "$TARGET"
         fi

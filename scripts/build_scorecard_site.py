@@ -170,6 +170,8 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
             "lTag": L.get("tag", ""), "mTag": M.get("tag", ""), "wTag": W.get("tag", ""),
             "lGrade": L.get("grade", "?"), "mGrade": M.get("grade", "?"), "wGrade": W.get("grade", "?"),
             "lVer": L.get("electronVersion", ""), "mVer": M.get("electronVersion", ""), "wVer": W.get("electronVersion", ""),
+            "lPreCve": precedes_cve_2026_70597(L.get("electronVersion", "")),
+            "wPreCve": precedes_cve_2026_70597(W.get("electronVersion", "")),
             "asarInt": [lf.get("EnableEmbeddedAsarIntegrityValidation", "N/A"), mf.get("EnableEmbeddedAsarIntegrityValidation", "N/A"), wf.get("EnableEmbeddedAsarIntegrityValidation", "N/A")],
             "onlyAsar": [lf.get("OnlyLoadAppFromAsar", "N/A"), mf.get("OnlyLoadAppFromAsar", "N/A"), wf.get("OnlyLoadAppFromAsar", "N/A")],
             "runAsNode": [lf.get("RunAsNode", "N/A"), mf.get("RunAsNode", "N/A"), wf.get("RunAsNode", "N/A")],
@@ -193,7 +195,7 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
             "inj": list(m.get("injectionEntitlements") or []),
             "tcc": list(m.get("tccEntitlements") or []),
             "helperExtra": list(r.get("helperExtraInjectionEntitlements") or []),
-            "helperNoHR": bool(r.get("anyHelperMissingHardenedRuntime")),
+            "helperNoHR": bool(m.get("hardenedRuntimeAll")) and bool(r.get("anyHelperMissingHardenedRuntime")),
             "runAsNode": f.get("RunAsNode", "N/A"),
             "nodeOpts": f.get("EnableNodeOptionsEnvironmentVariable", "N/A"),
             "asarInt": f.get("EnableEmbeddedAsarIntegrityValidation", "N/A"),
@@ -806,9 +808,10 @@ function renderCodesignTable(){
   const injCnt = crows.filter(r => r.inj.length > 0).length;
   const unsigCnt = crows.filter(r => !r.signedAll || r.adhoc).length;
   const hgapCnt = crows.filter(r => r.helperExtra.length > 0 || r.helperNoHR).length;
+  const compCnt = crows.filter(r => r.inj.length > 0 && (r.runAsNode === "ENABLED" || r.nodeOpts === "ENABLED" || r.asarInt !== "ENABLED")).length;
   document.getElementById("cs-meta").textContent =
     "Generated " + DATA.csGeneratedAt + " · " + crows.length + " apps · " + hrCnt + "/" + crows.length +
-    " Hardened Runtime · " + injCnt + "/" + crows.length + " main injection ent(s) · " + unsigCnt + " unsigned/ad-hoc";
+    " Hardened Runtime · " + injCnt + "/" + crows.length + " main injection ent(s) (" + compCnt + " compound) · " + unsigCnt + " unsigned/ad-hoc";
   document.getElementById("cs-all").textContent = "All (" + crows.length + ")";
   document.getElementById("cs-inj").textContent = "Injection Ents (" + injCnt + ")";
   document.getElementById("cs-unsig").textContent = "Unsigned / Ad-hoc (" + unsigCnt + ")";
@@ -831,7 +834,8 @@ function renderCodesignTable(){
     if (r.helperExtra.length) hg.push("+" + r.helperExtra.map(shortEnt).join(","));
     if (r.helperNoHR) hg.push("no-HR");
     const hgHtml = hg.length ? '<span class="badge b-warn" style="font-size:10px">' + esc(hg.join("; ")) + '</span>' : '<span class="badge b-na">—</span>';
-    const fStr = (r.runAsNode === "ENABLED" ? "ON" : "OFF") + "/" + (r.nodeOpts === "ENABLED" ? "ON" : "OFF") + "/" + (r.asarInt === "ENABLED" ? "ON" : "OFF");
+    const fmtF = v => v === "ENABLED" ? "ON" : (v === "DISABLED" ? "OFF" : "N/A");
+    const fStr = fmtF(r.runAsNode) + "/" + fmtF(r.nodeOpts) + "/" + fmtF(r.asarInt);
     return '<tr>' +
       '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
       '<td>' + gradeBadge(r.grade) + '</td>' +
@@ -936,7 +940,7 @@ function renderCombinedPass(){
     const fails = [];
     if (!(p.mGrade === "A+" || p.mGrade === "A") || !(p.wGrade === "A+" || p.wGrade === "A")) fails.push("mac/win fuses");
     if (p.runAsNode[0] !== "DISABLED" || p.onlyAsar[0] !== "ENABLED") fails.push("linux fuses");
-    if (m.cve) fails.push("macOS CVE-2026-70597");
+    if (m.cve || p.lPreCve || p.wPreCve) fails.push("EOL Electron / macOS CVE-2026-70597");
     if (m.asarInt === "ENABLED" && m.hashMatch !== true) fails.push("Info.plist hash");
     if (!c.signedAll || c.adhoc || !c.hr) fails.push("macOS DevID/HR");
     if (c.inj.length > 0) fails.push("main inj ents");

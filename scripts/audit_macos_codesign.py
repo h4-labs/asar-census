@@ -457,7 +457,8 @@ def write_markdown(doc: dict, md_path: str) -> None:
     dbg = sum(1 for r in rows if "com.apple.security.cs.debugger" in r["main"]["injectionEntitlements"])
     dep = sum(1 for r in rows if "com.apple.security.cs.disable-executable-page-protection" in r["main"]["injectionEntitlements"])
     tcc_any = sum(1 for r in rows if r["main"]["tccEntitlements"])
-    helper_weaker = sum(1 for r in rows if r.get("helperExtraInjectionEntitlements") or r.get("anyHelperMissingHardenedRuntime"))
+    helper_weaker = sum(1 for r in rows if r.get("helperExtraInjectionEntitlements") or (r["main"]["hardenedRuntimeAll"] and r.get("anyHelperMissingHardenedRuntime")))
+    inj_union = sum(1 for r in rows if r["main"]["injectionEntitlements"])
     compound = sum(
         1
         for r in rows
@@ -486,7 +487,8 @@ def write_markdown(doc: dict, md_path: str) -> None:
         f"- **`disable-executable-page-protection` (main binary):** `{dep}/{n}` ({dep * 100 / n:.1f}%)",
         f"- **`get-task-allow` / `cs.debugger` (main binary):** `{gta}/{n}` / `{dbg}/{n}`",
         f"- **TCC privacy entitlements (`audio-input`, `camera`, `apple-events`, etc.):** `{tcc_any}/{n}` ({tcc_any * 100 / n:.1f}%)",
-        f"- **Helper `.app` weaker than main (extra injection ent or missing `CS_RUNTIME`):** `{helper_weaker}/{n}`",
+        f"- **Helper `.app` weaker than main (extra injection ent or missing `CS_RUNTIME` while main enforces `CS_RUNTIME`):** `{helper_weaker}/{n}`",
+        f"- **Main binary with any injection entitlement (`dlv`, `dyld`, `dep`, `dbg`, or `get-task-allow`):** `{inj_union}/{n}` ({inj_union * 100 / n:.1f}%)",
         f"- **Compound exposure (injection entitlement + `RunAsNode=ON` or `NODE_OPTIONS=ON` or `AsarInt!=ON`):** `{compound}/{n}` ({compound * 100 / n:.1f}%)",
         "",
         "## Methodology & Fair Interpretation Notes",
@@ -495,7 +497,9 @@ def write_markdown(doc: dict, md_path: str) -> None:
         "- `disable-library-validation` is sometimes required by Electron apps loading third-party unsigned native `.node` addons, though it widens dylib-loading / TCC-inheritance risk when combined with `RunAsNode=ENABLED`, `NODE_OPTIONS=ENABLED`, or missing `EnableEmbeddedAsarIntegrityValidation`.",
         "- Ad-hoc or unsigned GitHub Release builds lack Developer ID Team ID binding and are typically not notarized by Apple Gatekeeper.",
         "- Notably, `ytmdesktop/ytmdesktop v2.1.0` earns grade `A+` on Electron Fuse v1 yet ships completely unsigned (no `LC_CODE_SIGNATURE`).",
-        "- Among the 6 signed apps whose main binary omits `disable-library-validation` (or holds only `allow-dyld-environment-variables`) while helpers add it: `AFFiNE`, `Trilium`, and `electron/fiddle` restrict `disable-library-validation` to `Helper (Plugin).app`, whereas `joplin`, `caprine`, and `Vesktop` grant it to all 4 helper bundles (`GPU`, `Plugin`, `Renderer`, and base `Helper`).",
+        "- Among the 5 signed apps whose main binary omits `disable-library-validation` (or holds only `allow-dyld-environment-variables`) while helpers add it: `AFFiNE`, `Trilium`, and `electron/fiddle` restrict `disable-library-validation` to `Helper (Plugin).app`, whereas `joplin` and `caprine` grant it to all 4 helper bundles (`GPU`, `Plugin`, `Renderer`, and base `Helper`).",
+        "- Of the 29 apps with a non-empty main `injectionEntitlements` list, 2 grade-`A` builds (`RocketChat/Rocket.Chat.Electron 4.20.0`, `gitify-app/gitify v8.4.0`) carry `disable-library-validation` while disabling `RunAsNode`/`NODE_OPTIONS` and enabling `EnableEmbeddedAsarIntegrityValidation`, leaving 27/46 (58.7%) with compound exposure.",
+        "- Go CLI cross-check (`SIGN-MAC-004`): re-downloaded SHA-256-matched archives offline on Linux and ran `asar-census scan --format json` (zero execution); `bitwarden/clients desktop-v2026.11.2` returned `0` `SIGN-*` findings (`LTZ2PFU5D6`), while `toeverything/AFFiNE v0.27.4` raised `SIGN-MAC-004` (`HIGH`) specifically on `AFFiNE Helper (Plugin)` for adding `com.apple.security.cs.disable-library-validation`.",
         "- Raw JSON (`docs/macos_codesign_2026-12.json`) records every archive's SHA-256, Team ID (if present), slice architectures, main binary flags, and Helper `.app` summaries.",
         "",
         "## Per-App Matrix",
@@ -515,10 +519,11 @@ def write_markdown(doc: dict, md_path: str) -> None:
         hgap = []
         if r.get("helperExtraInjectionEntitlements"):
             hgap.append("+" + ",".join(_short_ent(k) for k in r["helperExtraInjectionEntitlements"]))
-        if r.get("anyHelperMissingHardenedRuntime"):
+        if m["hardenedRuntimeAll"] and r.get("anyHelperMissingHardenedRuntime"):
             hgap.append("no-HR")
         hgap_s = "; ".join(hgap) or "-"
-        fuse_s = f"{'ON' if f.get('RunAsNode')=='ENABLED' else 'OFF'} / {'ON' if f.get('EnableNodeOptionsEnvironmentVariable')=='ENABLED' else 'OFF'} / {'ON' if f.get('EnableEmbeddedAsarIntegrityValidation')=='ENABLED' else 'OFF'}"
+        _fmt_f = lambda v: "ON" if v == "ENABLED" else ("OFF" if v == "DISABLED" else "N/A")
+        fuse_s = f"{_fmt_f(f.get('RunAsNode'))} / {_fmt_f(f.get('EnableNodeOptionsEnvironmentVariable'))} / {_fmt_f(f.get('EnableEmbeddedAsarIntegrityValidation'))}"
         lines.append(
             f"| `{r['repo']}` | `{r['tag']}` | `{r.get('electronVersion','')}` | `{r.get('grade','')}` | {sig_s} | {hr_s} | `{team_s}` | {inj_s} | {tcc_s} | {hgap_s} | {fuse_s} |"
         )

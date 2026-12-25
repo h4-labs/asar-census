@@ -15,6 +15,7 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 - **`get-task-allow` / `cs.debugger` (main binary):** `0/46` / `2/46`
 - **TCC privacy entitlements (`audio-input`, `camera`, `apple-events`, etc.):** `19/46` (41.3%)
 - **Helper `.app` weaker than main (extra injection ent or missing `CS_RUNTIME` while main enforces `CS_RUNTIME`):** `5/46`
+- **Main binary with any injection entitlement (`dlv`, `dyld`, `dep`, `dbg`, or `get-task-allow`):** `29/46` (63.0%)
 - **Compound exposure (injection entitlement + `RunAsNode=ON` or `NODE_OPTIONS=ON` or `AsarInt!=ON`):** `27/46` (58.7%)
 
 ## Methodology & Fair Interpretation Notes
@@ -23,7 +24,8 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 - `disable-library-validation` is sometimes required by Electron apps loading third-party unsigned native `.node` addons, though it widens dylib-loading / TCC-inheritance risk when combined with `RunAsNode=ENABLED`, `NODE_OPTIONS=ENABLED`, or missing `EnableEmbeddedAsarIntegrityValidation`.
 - Ad-hoc or unsigned GitHub Release builds lack Developer ID Team ID binding and are typically not notarized by Apple Gatekeeper.
 - Notably, `ytmdesktop/ytmdesktop v2.1.0` earns grade `A+` on Electron Fuse v1 yet ships completely unsigned (no `LC_CODE_SIGNATURE`).
-- Among the 5 signed apps whose main binary omits `disable-library-validation` (or holds only `allow-dyld-environment-variables`) while helpers add it: `AFFiNE`, `Trilium`, and `electron/fiddle` restrict `disable-library-validation` to `Helper (Plugin).app`, whereas `joplin` and `caprine` grant it to all 4 helper bundles (`GPU`, `Plugin`, `Renderer`, and base `Helper`). (Corrected `2026-12-25` after fixing `plistlib.loads` on XML plists omitting the `<?xml` prolog in `Vencord/Vesktop v1.7.3` and `HeroicGamesLauncher v2.22.4` and requiring `main.hardenedRuntimeAll == true` before flagging helper `CS_RUNTIME` gaps.)
+- Among the 5 signed apps whose main binary omits `disable-library-validation` (or holds only `allow-dyld-environment-variables`) while helpers add it: `AFFiNE`, `Trilium`, and `electron/fiddle` restrict `disable-library-validation` to `Helper (Plugin).app`, whereas `joplin` and `caprine` grant it to all 4 helper bundles (`GPU`, `Plugin`, `Renderer`, and base `Helper`).
+- Of the 29 apps with a non-empty main `injectionEntitlements` list, 2 grade-`A` builds (`RocketChat/Rocket.Chat.Electron 4.20.0`, `gitify-app/gitify v8.4.0`) carry `disable-library-validation` while disabling `RunAsNode`/`NODE_OPTIONS` and enabling `EnableEmbeddedAsarIntegrityValidation`, leaving 27/46 (58.7%) with compound exposure.
 - Go CLI cross-check (`SIGN-MAC-004`): re-downloaded SHA-256-matched archives offline on Linux and ran `asar-census scan --format json` (zero execution); `bitwarden/clients desktop-v2026.11.2` returned `0` `SIGN-*` findings (`LTZ2PFU5D6`), while `toeverything/AFFiNE v0.27.4` raised `SIGN-MAC-004` (`HIGH`) specifically on `AFFiNE Helper (Plugin)` for adding `com.apple.security.cs.disable-library-validation`.
 - Raw JSON (`docs/macos_codesign_2026-12.json`) records every archive's SHA-256, Team ID (if present), slice architectures, main binary flags, and Helper `.app` summaries.
 
@@ -43,7 +45,8 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 | `ferdium/ferdium-app` | `v7.2.3` | `43.3.0` | `F` | yes | ON | `55E9FPJ93P` | disable-library-validation | apple-events, audio-input, camera | - | ON / ON / ON |
 | `ganeshrvel/openmtp` | `v3.3.0` | `18.3.15` | `F` | yes | ON | `6UR4H85SA2` | allow-dyld-environment-variables, disable-library-validation | - | - | ON / ON / OFF |
 | `gitify-app/gitify` | `v8.4.0` | `45.8.1` | `A` | yes | ON | `5KD23H9729` | disable-library-validation | - | - | OFF / OFF / ON |
-| `headsetapp/headset-electron` | `v4.2.1` | `14.2.9` | `F` | yes | ON | `4BJNEK4V69` | disable-library-validation | - | - | ON / OFF / OFF |
+| `headsetapp/headset-electron` | `v4.2.1` | `14.2.9` | `F` | yes | ON | `4BJNEK4V69` | disable-library-validation | - | - | ON / N/A / N/A |
+| `Heroic-Games-Launcher/HeroicGamesLauncher` | `v2.22.4` | `43.1.1` | `F` | yes | ON | `DLB2RYLUDX` | disable-library-validation | - | - | ON / ON / OFF |
 | `laurent22/joplin` | `v3.7.27` | `42.11.18` | `F` | yes | ON | `A9BXAFS6CT` | allow-dyld-environment-variables | - | +disable-library-validation | ON / ON / OFF |
 | `Legcord/Legcord` | `v1.3.1` | `44.9.0` | `B` | yes | ON | `8N66M2567D` | disable-library-validation | audio-input, camera | - | OFF / OFF / OFF |
 | `logseq/logseq` | `2.0.4` | `42.11.16` | `F` | yes | ON | `K378MFWK59` | debugger | - | - | ON / ON / OFF |
@@ -55,9 +58,10 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 | `sindresorhus/caprine` | `v2.61.0` | `29.0.1` | `F` | yes | ON | `YG56YK5RN5` | allow-dyld-environment-variables | audio-input, camera | +disable-library-validation | ON / ON / OFF |
 | `trezor/trezor-suite` | `v26.12.1` | `44.11.2` | `D` | yes | ON | `C3P22XVH2C` | allow-dyld-environment-variables | camera | - | OFF / ON / ON |
 | `upscayl/upscayl` | `v2.15.0` | `27.3.10` | `F` | yes | ON | `W2T4W74X87` | allow-dyld-environment-variables, debugger, disable-library-validation | apple-events | - | ON / ON / OFF |
+| `Vencord/Vesktop` | `v1.7.3` | `45.8.2` | `B` | yes | ON | `N3WUQV79ZX` | allow-dyld-environment-variables, disable-library-validation | audio-input, camera | - | OFF / OFF / OFF |
 | `vercel/hyper` | `v3.4.1` | `20.3.6` | `F` | yes | ON | `JW6Y669B67` | disable-library-validation | apple-events, audio-input, camera, addressbook, calendars, location | - | ON / ON / OFF |
 | `wavetermdev/waveterm` | `v0.14.5` | `41.1.0` | `F` | yes | ON | `M4LA8V687Y` | disable-library-validation | audio-input, camera, addressbook, calendars, location | - | ON / ON / OFF |
-| `wulkano/kap` | `v3.6.0` | `13.6.9` | `F` | yes | ON | `2KEEHXF6R6` | allow-dyld-environment-variables | audio-input, camera | - | ON / OFF / OFF |
+| `wulkano/kap` | `v3.6.0` | `13.6.9` | `F` | yes | ON | `2KEEHXF6R6` | allow-dyld-environment-variables | audio-input, camera | - | ON / N/A / N/A |
 | `marktext/marktext` | `v0.24.0` | `45.0.0` | `D` | ad-hoc | OFF | `-` | - | - | - | ON / ON / OFF |
 | `viarotel-org/escrcpy` | `v3.3.1` | `42.1.0` | `F` | NO | OFF | `-` | - | - | - | ON / ON / OFF |
 | `ytmdesktop/ytmdesktop` | `v2.1.0` | `45.0.0` | `A+` | NO | OFF | `-` | - | - | - | OFF / OFF / ON |
@@ -65,7 +69,6 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 | `bitwarden/clients` | `desktop-v2026.11.2` | `45.4.1` | `A+` | yes | ON | `LTZ2PFU5D6` | - | - | - | OFF / OFF / ON |
 | `electron/fiddle` | `v0.39.0` | `40.8.5` | `F` | yes | ON | `UY52UFTVTM` | - | audio-input, camera, addressbook, calendars, location | +disable-library-validation | OFF / OFF / OFF |
 | `Eugeny/tabby` | `v1.0.238` | `43.7.0` | `C` | yes | ON | `V4JSMC46SY` | - | apple-events, audio-input, camera | - | OFF / OFF / OFF |
-| `Heroic-Games-Launcher/HeroicGamesLauncher` | `v2.22.4` | `43.1.1` | `F` | yes | ON | `DLB2RYLUDX` | disable-library-validation | - | - | ON / ON / OFF |
 | `httpie/desktop` | `v2025.2.0` | `21.2.0` | `F` | yes | ON | `8T89SYW982` | - | - | - | ON / ON / OFF |
 | `massCodeIO/massCode` | `v6.5.1` | `34.1.1` | `F` | yes | ON | `GCU493MNF8` | - | - | - | ON / ON / OFF |
 | `mattermost/desktop` | `v6.4.3` | `45.2.1` | `A+` | yes | ON | `UQ8HT4Q2XM` | - | audio-input, camera | - | OFF / OFF / ON |
@@ -75,5 +78,4 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 | `toeverything/AFFiNE` | `v0.27.4` | `39.8.10` | `A+` | yes | ON | `73YMMDVT2M` | - | audio-input, camera, location | +disable-library-validation | OFF / OFF / ON |
 | `triliumnext/Trilium` | `v0.108.1` | `45.4.1` | `A+` | yes | ON | `6549K3VGX9` | - | audio-input, camera, location | +disable-library-validation | OFF / OFF / ON |
 | `usebruno/bruno` | `v4.4.0` | `43.8.4` | `F` | yes | ON | `W7LPPWA48L` | - | - | - | ON / ON / OFF |
-| `Vencord/Vesktop` | `v1.7.3` | `45.8.2` | `B` | yes | ON | `N3WUQV79ZX` | allow-dyld-environment-variables, disable-library-validation | audio-input, camera | - | OFF / OFF / OFF |
 | `VSCodium/vscodium` | `1.143.17232` | `43.7.7` | `F` | yes | ON | `VC39D2VNQ7` | - | apple-events, audio-input, camera | - | ON / ON / OFF |
