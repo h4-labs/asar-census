@@ -208,8 +208,8 @@ button.chip.active{background:var(--accent);color:#0d1117;border-color:var(--acc
 button.cohort{background:var(--code);border:1px solid var(--border);color:var(--fg);padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer}
 button.cohort.active{background:var(--good);color:#0d1117;border-color:var(--good);font-weight:600}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:11.5px}
-th,td{padding:6px 7px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{padding:5px 5.5px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
 th{background:var(--code);color:var(--muted);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;z-index:2}
 th:first-child,td:first-child{position:sticky;left:0;background:var(--panel);z-index:1;border-right:1px solid var(--border)}
 th:first-child{background:var(--code);z-index:3}
@@ -530,7 +530,10 @@ function renderMacTable(){
     const ek = r.entryKey && r.entryKey !== "Resources/app.asar" ? r.entryKey.replace("Resources/", "") + " only" : (r.hasKey ? "key" : "no-key");
     const hm = r.hashMatch === true ? '<span class="badge b-good">YES</span>' : (r.hashMatch === false ? '<span class="badge b-bad">NO</span>' : '<span class="badge b-na">—</span>');
     const cve = r.cve ? '<span class="badge b-bad">YES</span>' : '<span class="badge b-good">no</span>';
-    const ld = r.linuxDiff ? '<span class="badge b-warn">' + esc(r.linuxDiff) + '</span>' : '<span class="badge b-na">—</span>';
+    const ldLabel = r.linuxDiff === "EnableEmbeddedAsarIntegrityValidation"
+      ? "AsarInt (macOS " + (r.asarInt === "ENABLED" ? "on" : "off") + ")"
+      : r.linuxDiff;
+    const ld = r.linuxDiff ? '<span class="badge b-warn" style="font-size:10px" title="' + esc(r.linuxDiff) + '">' + esc(ldLabel) + '</span>' : '<span class="badge b-na">—</span>';
     return '<tr>' +
       '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
       '<td>' + gradeBadge(r.grade) + '</td>' +
