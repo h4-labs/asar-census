@@ -168,26 +168,31 @@ func inspectPEBytes(data []byte) Report {
 	if magic == peMagic32 {
 		ddOff = optOff + 96
 	}
-	secOff := int(binary.LittleEndian.Uint32(data[ddOff+32 : ddOff+36]))
-	secSz := int(binary.LittleEndian.Uint32(data[ddOff+36 : ddOff+40]))
-	if secOff < 0 || secSz < 8 || secOff+secSz > len(data) {
+	secOff := uint64(binary.LittleEndian.Uint32(data[ddOff+32 : ddOff+36]))
+	secSz := uint64(binary.LittleEndian.Uint32(data[ddOff+36 : ddOff+40]))
+	dataLen := uint64(len(data))
+	if secOff == 0 || secSz < 8 || secOff > dataLen || secSz > dataLen-secOff {
 		rep.Signed = false
 		rep.SignatureCount = 0
 		return rep
 	}
 	count := 0
-	pos := secOff
-	end := secOff + secSz
+	pos := int(secOff)
+	end := int(secOff + secSz)
 	for pos+8 <= end {
-		dwLen := int(binary.LittleEndian.Uint32(data[pos : pos+4]))
+		dwLen := uint64(binary.LittleEndian.Uint32(data[pos : pos+4]))
 		wType := binary.LittleEndian.Uint16(data[pos+6 : pos+8])
-		if dwLen < 8 || pos+dwLen > end {
+		if dwLen < 8 || dwLen > uint64(end-pos) {
 			break
 		}
 		if wType == winCertPKCS {
 			count++
 		}
-		pos += (dwLen + 7) &^ 7
+		step := (dwLen + 7) &^ 7
+		if step > uint64(end-pos) {
+			break
+		}
+		pos += int(step)
 	}
 	rep.Signed = count > 0
 	rep.SignatureCount = count
@@ -231,7 +236,8 @@ func inspectMachOBytes(data []byte) Report {
 					sz = binary.BigEndian.Uint64(data[pos+16 : pos+24])
 					pos += 32
 				}
-				if off+32 <= uint64(len(data)) && sz >= 32 && off+sz <= uint64(len(data)) {
+				dataLen := uint64(len(data))
+				if off <= dataLen && sz >= 32 && sz <= dataLen-off {
 					if sl, ok := parseMachOSlice(data[off:off+sz], cpu); ok {
 						slices = append(slices, sl)
 					}
@@ -327,9 +333,10 @@ func parseMachOSlice(slice []byte, expectedCPU uint32) (machoSlice, bool) {
 			break
 		}
 		if cmd == lcCodeSig && cmdSz >= 16 {
-			sigOff := int(binary.LittleEndian.Uint32(slice[pos+8 : pos+12]))
-			sigSz := int(binary.LittleEndian.Uint32(slice[pos+12 : pos+16]))
-			if sigOff > 0 && sigSz >= 12 && sigOff+sigSz <= len(slice) {
+			sigOff := uint64(binary.LittleEndian.Uint32(slice[pos+8 : pos+12]))
+			sigSz := uint64(binary.LittleEndian.Uint32(slice[pos+12 : pos+16]))
+			slLen := uint64(len(slice))
+			if sigOff > 0 && sigOff <= slLen && sigSz >= 12 && sigSz <= slLen-sigOff {
 				parseSuperBlob(slice[sigOff:sigOff+sigSz], &out)
 			}
 			break
@@ -355,15 +362,17 @@ func parseSuperBlob(sb []byte, out *machoSlice) {
 	bestHashType := byte(0)
 	for i := 0; i < count; i++ {
 		slotType := binary.BigEndian.Uint32(sb[12+i*8 : 16+i*8])
-		slotOff := int(binary.BigEndian.Uint32(sb[16+i*8 : 20+i*8]))
-		if slotOff < 0 || slotOff+8 > totalLen {
+		slotOffU := uint64(binary.BigEndian.Uint32(sb[16+i*8 : 20+i*8]))
+		if slotOffU > uint64(totalLen) || uint64(totalLen)-slotOffU < 8 {
 			continue
 		}
+		slotOff := int(slotOffU)
 		bm := binary.BigEndian.Uint32(sb[slotOff : slotOff+4])
-		bl := int(binary.BigEndian.Uint32(sb[slotOff+4 : slotOff+8]))
-		if bl < 8 || slotOff+bl > totalLen {
+		blU := uint64(binary.BigEndian.Uint32(sb[slotOff+4 : slotOff+8]))
+		if blU < 8 || blU > uint64(totalLen-slotOff) {
 			continue
 		}
+		bl := int(blU)
 		blob := sb[slotOff : slotOff+bl]
 		if (slotType == csSlotCodeDir || (slotType >= csSlotAltBase && slotType < csSlotAltBase+6)) && bm == csMagicCodeDir && len(blob) >= 44 {
 			ver := binary.BigEndian.Uint32(blob[8:12])
