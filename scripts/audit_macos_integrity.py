@@ -283,6 +283,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default="")
     ap.add_argument("--rebuild-md-only", action="store_true")
+    ap.add_argument("--merge-existing", action="store_true", help="Keep already-audited repos in --out-json and append new ones")
+    ap.add_argument("--extra-repos", default="", help="Comma-separated repo list to audit instead of MACOS_REPOS")
     ap.add_argument("--out-json", default="docs/macos_integrity_2026-12.json")
     ap.add_argument("--out-md", default="docs/macos-integrity-2026-12.md")
     ap.add_argument("--scorecard", default="docs/electron_scorecard_2026-12-23.json")
@@ -305,12 +307,21 @@ def main() -> int:
 
     results = []
     skipped = []
-    for idx, repo in enumerate(MACOS_REPOS, 1):
+    existing_set = set()
+    if args.merge_existing and os.path.isfile(args.out_json):
+        old = json.load(open(args.out_json, "r", encoding="utf-8"))
+        results = list(old.get("results") or [])
+        skipped = list(old.get("skipped") or [])
+        existing_set = {r["repo"].lower() for r in results}
+
+    target_repos = [x.strip() for x in args.extra_repos.split(",") if x.strip()] if args.extra_repos else MACOS_REPOS
+    target_repos = [r for r in target_repos if r.lower() not in existing_set]
+    for idx, repo in enumerate(target_repos, 1):
         meta = discover_macos_zip(repo)
         if not meta:
             skipped.append({"repo": repo, "reason": "no matching macOS .zip release"})
             continue
-        print(f"[{idx}/{len(MACOS_REPOS)}] {repo} {meta['tag']} ({meta['asset']}, {meta['sizeMB']} MB)...", flush=True)
+        print(f"[{idx}/{len(target_repos)}] {repo} {meta['tag']} ({meta['asset']}, {meta['sizeMB']} MB)...", flush=True)
         with tempfile.TemporaryDirectory(prefix="asar_mac_") as tmp:
             arc = os.path.join(tmp, meta["asset"])
             ext = os.path.join(tmp, "ext")
@@ -411,7 +422,7 @@ def main() -> int:
         fh.write("\n")
 
     write_macos_md(payload, args.out_md)
-    print(f"\nDONE: audited {n} macOS Electron bundles -> {args.out_json} and {args.out_md}")
+    print(f"\nDONE: audited {len(results)} macOS Electron bundles -> {args.out_json} and {args.out_md}")
     return 0
 
 

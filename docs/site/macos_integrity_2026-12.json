@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T02:03:43Z",
-  "appsAudited": 29,
+  "generatedAt": "2026-12-25T02:27:27Z",
+  "appsAudited": 46,
   "results": [
     {
       "repo": "bitwarden/clients",
@@ -930,7 +930,572 @@
       "plistHashMatchesAsar": true,
       "asar009": [],
       "linuxFuseDiff": ""
+    },
+    {
+      "repo": "altair-graphql/altair",
+      "tag": "v8.5.15",
+      "publishedAt": "2026-12-15",
+      "asset": "altair_8.5.15_x64_mac.zip",
+      "sizeMB": 193.4,
+      "sha256": "e685204c835a19c7ceacb847128515629afcd89dcc2590ed3baacc40cedef686",
+      "electronVersion": "38.3.0",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "8257bc31994cbbef0f068705fa2cef9219ad71f22390e44df385c7a1e1b9f0bc",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "8257bc31994cbbef0f068705fa2cef9219ad71f22390e44df385c7a1e1b9f0bc",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "massCodeIO/massCode",
+      "tag": "v6.5.1",
+      "publishedAt": "2026-12-23",
+      "asset": "massCode-6.5.1-mac.zip",
+      "sizeMB": 276.7,
+      "sha256": "9049946bc8b45c27dcdeb90a959bac0d5ba7467b2e497d709ceeb805606b7aea",
+      "electronVersion": "34.1.1",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "93424f924fe4bef0ba0d546ea50c5c7c21c54400a2ffd47bf93a2c08f248c35f",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "93424f924fe4bef0ba0d546ea50c5c7c21c54400a2ffd47bf93a2c08f248c35f",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "Vencord/Vesktop",
+      "tag": "v1.7.3",
+      "publishedAt": "2026-12-21",
+      "asset": "Vesktop-1.7.3-universal-mac.zip",
+      "sizeMB": 220.8,
+      "sha256": "7ce56dd881ed5aa316acd2469b828945f8be613a75d6920e64ada7a021b92a1b",
+      "electronVersion": "45.8.2",
+      "cve202670597Affected": false,
+      "grade": "B",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "DISABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "46f8c9d71d16ec3c375e693a8a55c3f16b7c3bf23b744f33c6dad712affc44bc",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "46f8c9d71d16ec3c375e693a8a55c3f16b7c3bf23b744f33c6dad712affc44bc",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "Legcord/Legcord",
+      "tag": "v1.3.1",
+      "publishedAt": "2026-10-17",
+      "asset": "Legcord-1.3.1-mac-universal.zip",
+      "sizeMB": 254.6,
+      "sha256": "982db0eafdce1465daf1974b3b99785b0357f046d7b8fa2d4b1b3b9ffa63b47b",
+      "electronVersion": "44.9.0",
+      "cve202670597Affected": false,
+      "grade": "B",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "DISABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "9fa107a494d7250bc6d425905baa95c1992fa6fbfb44b7f03e0bbf7f3cd342f0",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "9fa107a494d7250bc6d425905baa95c1992fa6fbfb44b7f03e0bbf7f3cd342f0",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "emqx/MQTTX",
+      "tag": "v1.14.1",
+      "publishedAt": "2026-12-23",
+      "asset": "MQTTX-1.14.1-mac.zip",
+      "sizeMB": 139.4,
+      "sha256": "1f71dd9500bf9887a29d3c6d16b689f0e5609c589144634b3fab79c8cf844540",
+      "electronVersion": "39.2.7",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "eef75269b56562e9142fe4a8baffaf319fd6112e2f964a8448f43e8bffa1805b",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "eef75269b56562e9142fe4a8baffaf319fd6112e2f964a8448f43e8bffa1805b",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "lutzroeder/netron",
+      "tag": "v9.4.1",
+      "publishedAt": "2026-12-18",
+      "asset": "Netron-9.4.1-mac.zip",
+      "sizeMB": 221.5,
+      "sha256": "9b3bacf31427e3fd17d57b51612c204762cd30ab0b3adaec482aa62a5409b74f",
+      "electronVersion": "45.8.1",
+      "cve202670597Affected": false,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "ac56d6140fb79ae935d657bd92ea275a0d0a1fba91ca541f8e336ee1fdeb720c",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "ac56d6140fb79ae935d657bd92ea275a0d0a1fba91ca541f8e336ee1fdeb720c",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "Automattic/simplenote-electron",
+      "tag": "v2.27.3",
+      "publishedAt": "2026-12-22",
+      "asset": "Simplenote-macOS-2.27.3.zip",
+      "sizeMB": 212.5,
+      "sha256": "54c4fa465174f87e48080f8bcc59f01306c565f81d0e067151d1f08c5f0f569b",
+      "electronVersion": "34.1.1",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "993c1dbc3f247ab5322ed69f958e38f0cb8839070e929df6db6f7e52c6b30c6f",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "993c1dbc3f247ab5322ed69f958e38f0cb8839070e929df6db6f7e52c6b30c6f",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "antares-sql/antares",
+      "tag": "v1.0.0",
+      "publishedAt": "2026-12-14",
+      "asset": "Antares-1.0.0-mac_x64.zip",
+      "sizeMB": 145.1,
+      "sha256": "69cc0731258e61301ac66714f0d516dbb05c10e7527a9bbe35c975a1404bb360",
+      "electronVersion": "45.3.4",
+      "cve202670597Affected": false,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "68a91526b14016bfb99673ccac00066fe1fa64d3bd1d46cb67a1799e1c7ccb92",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "68a91526b14016bfb99673ccac00066fe1fa64d3bd1d46cb67a1799e1c7ccb92",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "viarotel-org/escrcpy",
+      "tag": "v3.3.1",
+      "publishedAt": "2026-10-10",
+      "asset": "Escrcpy-3.3.1-mac-x64.zip",
+      "sizeMB": 154.4,
+      "sha256": "db03e817f64cbb92c54122b0decebb22e38deb2a076972b5ababbe6ab0679e78",
+      "electronVersion": "42.1.0",
+      "cve202670597Affected": false,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "c7e8e5af8d334e2baa9f4825c2259dd11c0aa40bdde4a13bf376bfc2810fe269",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "c7e8e5af8d334e2baa9f4825c2259dd11c0aa40bdde4a13bf376bfc2810fe269",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "ganeshrvel/openmtp",
+      "tag": "v3.3.0",
+      "publishedAt": "2026-08-22",
+      "asset": "openmtp-3.3.0-mac-x64.zip",
+      "sizeMB": 123.2,
+      "sha256": "5740f93ff40ffc2c052c7f98b98150d88f1f3848a0d55a87a474e0843b80b407",
+      "electronVersion": "18.3.15",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "N/A"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "32817eaaf4cb82ed5176e76edb5944386a1a8dad5f064e91f6c5097ab430c91c",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "32817eaaf4cb82ed5176e76edb5944386a1a8dad5f064e91f6c5097ab430c91c",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "buttercup/buttercup-desktop",
+      "tag": "v2.28.1",
+      "publishedAt": "2024-09-08",
+      "asset": "Buttercup-2.28.1-mac.zip",
+      "sizeMB": 98.6,
+      "sha256": "e62623159eccf9a455955842031fb58e2091be78476f472a7639ae9b4308e7c8",
+      "electronVersion": "22.3.27",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "N/A"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "6218d1612eeb8d43a7495a51a94373aac8439f944a5ed387f1d44aa576261dbe",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "6218d1612eeb8d43a7495a51a94373aac8439f944a5ed387f1d44aa576261dbe",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "arduino/arduino-ide",
+      "tag": "2.3.11",
+      "publishedAt": "2026-11-12",
+      "asset": "arduino-ide_2.3.11_macOS_64bit.zip",
+      "sizeMB": 204.7,
+      "sha256": "75ad3303cf0feabb07a66b5aee4b2b26fb138f0ba6b38a16a3fffa75e1ad039d",
+      "electronVersion": "30.1.2",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/default_app.asar",
+        "declaredHash": "",
+        "algorithm": ""
+      },
+      "asarHeaderSha256": "",
+      "plistHashMatchesAsar": null,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "pulsar-edit/pulsar",
+      "tag": "v1.133.1",
+      "publishedAt": "2026-11-01",
+      "asset": "Intel.Mac.Pulsar-1.133.1-mac.zip",
+      "sizeMB": 248.9,
+      "sha256": "697175062a4ce47965cf1e65f4d45b23862cf87704b0ef1e3141cc3c4c76b890",
+      "electronVersion": "32.3.3",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "fe93fddcd7ed9f0d497d27929e209fbb7a9a638225e1d2a6212c3277319787ca",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "fe93fddcd7ed9f0d497d27929e209fbb7a9a638225e1d2a6212c3277319787ca",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "headsetapp/headset-electron",
+      "tag": "v4.2.1",
+      "publishedAt": "2022-08-26",
+      "asset": "Headset-4.2.1-mac-x64.zip",
+      "sizeMB": 116.5,
+      "sha256": "a46fde8dfebbe4e4d19a5645e79b80954f1d26e2b58696e57383b94d36a140f3",
+      "electronVersion": "14.2.9",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "N/A",
+        "EnableNodeCliInspectArguments": "N/A",
+        "EnableEmbeddedAsarIntegrityValidation": "N/A",
+        "OnlyLoadAppFromAsar": "N/A",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "N/A"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "df46be7082d12c0bae6007fe73ea99aebdb40b96cfc27e44eee353bf8cf9ff3c",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "df46be7082d12c0bae6007fe73ea99aebdb40b96cfc27e44eee353bf8cf9ff3c",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "RSSNext/Folo",
+      "tag": "desktop/v1.19.0",
+      "publishedAt": "2026-12-11",
+      "asset": "Folo-1.19.0-macos-x64.zip",
+      "sizeMB": 135.7,
+      "sha256": "a5c457ee6f5257563805adc1054dd6944a546d02a25d341c7d5532492ea7425d",
+      "electronVersion": "44.4.3",
+      "cve202670597Affected": false,
+      "grade": "A+",
+      "fuses": {
+        "RunAsNode": "DISABLED",
+        "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+        "EnableNodeCliInspectArguments": "DISABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+        "OnlyLoadAppFromAsar": "ENABLED",
+        "EnableCookieEncryption": "ENABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "78857599b945072e49808c0620249c001a5ad7df44b43ea1a58d6ebba46dffe8",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "78857599b945072e49808c0620249c001a5ad7df44b43ea1a58d6ebba46dffe8",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "wavetermdev/waveterm",
+      "tag": "v0.14.5",
+      "publishedAt": "2026-04-16",
+      "asset": "Wave-darwin-x64-0.14.5.zip",
+      "sizeMB": 200.7,
+      "sha256": "9c5037b00109d9a26bb31d71c6119b330fd4a2f288da61485491dfd751f364c0",
+      "electronVersion": "41.1.0",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "ENABLED"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "bfdec46b6a7c6536d68a0de243988f2d5e07ff79343c7d358119d80e6e0bb4eb",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "bfdec46b6a7c6536d68a0de243988f2d5e07ff79343c7d358119d80e6e0bb4eb",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
+    },
+    {
+      "repo": "upscayl/upscayl",
+      "tag": "v2.15.0",
+      "publishedAt": "2024-12-25",
+      "asset": "upscayl-2.15.0-mac.zip",
+      "sizeMB": 376.8,
+      "sha256": "817a9e45a356d20ed95640926f1a6cf52a8f32e552ccb4c218be45dce9bf8b0a",
+      "electronVersion": "27.3.10",
+      "cve202670597Affected": true,
+      "grade": "F",
+      "fuses": {
+        "RunAsNode": "ENABLED",
+        "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+        "EnableNodeCliInspectArguments": "ENABLED",
+        "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+        "OnlyLoadAppFromAsar": "DISABLED",
+        "EnableCookieEncryption": "DISABLED",
+        "GrantFileProtocolExtraPrivileges": "N/A"
+      },
+      "plist": {
+        "exists": true,
+        "format": "xml",
+        "hasKey": true,
+        "entryKey": "Resources/app.asar",
+        "declaredHash": "14069172a389e94ef9b20c8fac2e1b819b48e61e2d73324b65be3e2e7e4fa437",
+        "algorithm": "SHA256"
+      },
+      "asarHeaderSha256": "14069172a389e94ef9b20c8fac2e1b819b48e61e2d73324b65be3e2e7e4fa437",
+      "plistHashMatchesAsar": true,
+      "asar009": [],
+      "linuxFuseDiff": ""
     }
   ],
-  "skipped": []
+  "skipped": [
+    {
+      "repo": "janhq/jan",
+      "reason": "no Electron fuse wire decoded"
+    },
+    {
+      "repo": "ThomasNordquist/MQTT-Explorer",
+      "reason": "File is not a zip file"
+    },
+    {
+      "repo": "WebTorrent/webtorrent-desktop",
+      "reason": "no Electron fuse wire decoded"
+    },
+    {
+      "repo": "BoostIO/BoostNote-App",
+      "reason": "File is not a zip file"
+    },
+    {
+      "repo": "BloodHoundAD/BloodHound",
+      "reason": "no Electron fuse wire decoded"
+    }
+  ]
 }
