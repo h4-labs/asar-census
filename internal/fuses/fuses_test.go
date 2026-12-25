@@ -126,3 +126,16 @@ func TestScanSkipsDecoySentinelAndCapturesMachOSlices(t *testing.T) {
 		t.Fatalf("expected non-UA flag for standalone Electron/1.2.3, got %+v", nonUA)
 	}
 }
+
+func FuzzScanBytes(f *testing.F) {
+	f.Add(buildSyntheticElectronBinary("101010011", "39.4.1"))
+	f.Add(append(append([]byte{}, Sentinel...), 1, 9, '0', '1', '0', '1'))
+	f.Add(append(append([]byte{}, Sentinel...), 1, 255))
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 1<<20 {
+			return
+		}
+		_ = ScanBytes("fuzz.bin", data)
+	})
+}

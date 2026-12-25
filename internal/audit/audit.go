@@ -66,7 +66,8 @@ var (
 	reSandboxFalse    = regexp.MustCompile(`(?i)\bsandbox\s*:\s*false\b`)
 	reWebSecFalse     = regexp.MustCompile(`(?i)\b(?:webSecurity\s*:\s*false|allowRunningInsecureContent\s*:\s*true)\b`)
 	reOpenExternal    = regexp.MustCompile(`shell\.openExternal\s*\(`)
-	reUnsafeExpose    = regexp.MustCompile(`contextBridge\.exposeInMainWorld\s*\([^)]*\b(?:ipcRenderer|child_process|require)\b`)
+	reExposeStart     = regexp.MustCompile(`contextBridge\.exposeInMainWorld\s*\(`)
+	reUnsafeExposeTok = regexp.MustCompile(`\b(?:ipcRenderer|child_process|require)\b`)
 	reSecrets         = []*regexp.Regexp{
 		regexp.MustCompile(`sk-[A-Za-z0-9_\-]{20,}`),
 		regexp.MustCompile(`ghp_[A-Za-z0-9]{20,}`),
@@ -249,7 +250,7 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			Remediation: "Parse with new URL() and allow only https: (or vetted http:) before calling shell.openExternal().",
 		})
 	}
-	if reUnsafeExpose.MatchString(src) {
+	if hasUnsafeContextBridgeExpose(src) {
 		rep.add(Finding{
 			RuleID:      "ASAR-006",
 			CWE:         "CWE-749",
@@ -402,12 +403,70 @@ func AuditAsar(rep *AppReport, a *asar.Archive) {
 		if e.Unpacked || !isScannableFile(e.Path) || e.Size == 0 {
 			continue
 		}
+		if e.Size > 2<<20 {
+			rep.add(Finding{
+				RuleID:   "ASAR-WARN-001",
+				Severity: "LOW",
+				Target:   rep.Target,
+				Location: e.Path,
+				Title:    "Large File Skipped (>2 MiB Static Scan Cap)",
+				Detail:   "entry exceeds 2 MiB per-file static scan limit; inspect manually for minified handlers or credentials",
+			})
+			continue
+		}
 		data, err := a.ReadFile(e, 2<<20)
 		if err != nil {
 			continue
 		}
 		AuditSourceBytes(rep, e.Path, data)
 	}
+}
+
+func hasUnsafeContextBridgeExpose(src string) bool {
+	locs := reExposeStart.FindAllStringIndex(src, -1)
+	for _, loc := range locs {
+		// Walk balanced parentheses (capped at 4 KiB window) so nested arrow functions
+		// like exposeInMainWorld('api', { send: (c) => ipcRenderer.send(c) }) are inspected in full.
+		start := loc[1] - 1
+		end := start + 4096
+		if end > len(src) {
+			end = len(src)
+		}
+		depth := 0
+		inStr := byte(0)
+		escaped := false
+		closeIdx := end
+		for i := start; i < end; i++ {
+			c := src[i]
+			if inStr != 0 {
+				if escaped {
+					escaped = false
+				} else if c == '\\' {
+					escaped = true
+				} else if c == inStr {
+					inStr = 0
+				}
+				continue
+			}
+			if c == '\'' || c == '"' || c == '`' {
+				inStr = c
+				continue
+			}
+			if c == '(' {
+				depth++
+			} else if c == ')' {
+				depth--
+				if depth == 0 {
+					closeIdx = i + 1
+					break
+				}
+			}
+		}
+		if reUnsafeExposeTok.MatchString(src[start:closeIdx]) {
+			return true
+		}
+	}
+	return false
 }
 
 // ScanTarget audits a single Electron binary, app.asar file, or installation directory.
@@ -614,7 +673,7 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 
 func checkSiblingUnpackedAppDir(rep *AppReport, asarPath string) {
 	appDir := filepath.Join(filepath.Dir(asarPath), "app")
-	if st, err := os.Stat(appDir); err == nil && st.IsDir() {
+	if st, err := os.Lstat(appDir); err == nil && st.Mode()&os.ModeSymlink == 0 && st.IsDir() {
 		rep.add(Finding{
 			RuleID:      "ASAR-008",
 			CWE:         "CWE-345",
