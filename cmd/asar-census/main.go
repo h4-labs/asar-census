@@ -93,9 +93,10 @@ func runBadge(args []string, stdout, stderr io.Writer) int {
 func runScan(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("scan", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	format := fs.String("format", "markdown", "Output format: markdown, json, sarif, or badge")
+	format := fs.String("format", "markdown", "Output format: markdown, json, sarif, badge, or fix")
 	outPath := fs.String("out", "", "Write report to file instead of stdout")
 	failOn := fs.String("fail-on", "high", "Exit 1 on findings at or above: critical, high, medium, low, none")
+	allowFuse := fs.String("allow-fuse", "", "Comma-separated fuse names to keep unchanged in --format fix (e.g. RunAsNode)")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -123,6 +124,8 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	case "badge":
 		grade, color, reason := fuses.Grade(rep.Fuses)
 		out = []byte(fuses.RenderBadgeSVG("electron fuses", grade, color, fmt.Sprintf("electron fuses: %s (%s)", grade, reason)))
+	case "fix":
+		out = []byte(report.FormatFix(rep, strings.Split(*allowFuse, ",")))
 	case "markdown", "md", "text":
 		out = []byte(report.FormatMarkdown(rep))
 	default:

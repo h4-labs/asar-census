@@ -10,9 +10,13 @@ inputs:
     required: false
     default: "scan"
   format:
-    description: Output format (markdown, json, sarif)
+    description: Output format (markdown, json, sarif, badge, or fix)
     required: false
     default: "sarif"
+  fail-on:
+    description: Fail when findings reach severity (critical, high, medium, low, none)
+    required: false
+    default: "high"
   output:
     description: Output file path
     required: false
@@ -38,8 +42,22 @@ runs:
 
     - name: Run asar-census
       shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        FORMAT: ${{ inputs.format }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        OUT: ${{ inputs.output }}
+        TARGET: ${{ inputs.path }}
       run: |
-        "${RUNNER_TEMP}/asar-census" "${{ inputs.mode }}" \
-          --format "${{ inputs.format }}" \
-          --out "${{ inputs.output }}" \
-          "${{ inputs.path }}"
+        if [ "$MODE" = "scan" ]; then
+          "${RUNNER_TEMP}/asar-census" scan \
+            --format "$FORMAT" \
+            --fail-on "$FAIL_ON" \
+            --out "$OUT" \
+            "$TARGET"
+        else
+          "${RUNNER_TEMP}/asar-census" "$MODE" \
+            --format "$FORMAT" \
+            --out "$OUT" \
+            "$TARGET"
+        fi

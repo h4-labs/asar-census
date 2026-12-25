@@ -29,7 +29,7 @@ Checks packaged Electron binaries (PE, ELF, Mach-O, AppImage) and `resources/app
   - `ASAR-006` (`MEDIUM`): overbroad `contextBridge.exposeInMainWorld` (`ipcRenderer`/`require`/`child_process`)
   - `ASAR-007` (`HIGH`): hardcoded credential patterns (deterministically redacted — never prints raw values)
   - `ASAR-008` (`MEDIUM`): stray unpacked `app/` directory alongside `app.asar`
-  - `ASAR-009` (`HIGH`): macOS `Contents/Info.plist` missing `ElectronAsarIntegrity` when `EnableEmbeddedAsarIntegrityValidation` is enabled
+  - `ASAR-009` (`HIGH`/`CRITICAL`): macOS `Contents/Info.plist` missing `ElectronAsarIntegrity` (`HIGH`), malformed block (`HIGH`), or SHA-256 mismatch against the packaged `app.asar` JSON header (`CRITICAL`) when `EnableEmbeddedAsarIntegrityValidation` is enabled
   - `ASAR-010` (`HIGH`): `package.json` `main` entrypoint containing parent-directory traversal (`..`)
 
 ## Install
@@ -61,6 +61,9 @@ asar-census scan --format sarif --out electron.sarif /path/to/App
 
 # Emit a self-contained SVG hardening grade shield (A+ to F)
 asar-census badge --label "electron fuses" --out fuses.svg /path/to/App
+
+# Emit a copy-paste @electron/fuses remediation snippet (optionally keeping intentional fuses)
+asar-census scan --format fix --allow-fuse RunAsNode /path/to/App
 
 # Fleet census across a directory of Electron apps
 asar-census census /path/to/Applications

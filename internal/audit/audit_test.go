@@ -35,7 +35,7 @@ func TestEvaluateFusesDetectsBypassAndCVE(t *testing.T) {
 }
 
 func TestAuditAsarDetectsIssuesAndRedactsSecrets(t *testing.T) {
-	canary := "ghp_" + strings.Repeat("Z", 32)
+	canary := "ghp_" + "Z1x2C3v4B5n6M7a8S9d0F1g2H3j4K5l6"
 	raw, err := asar.Build(map[string][]byte{
 		"main.js": []byte(`
 			const win = new BrowserWindow({ webPreferences: { nodeIntegration: true, contextIsolation: false, sandbox: false, webSecurity: false } });
@@ -189,5 +189,66 @@ func TestScanTargetSingleFilesAndMacOSBundle(t *testing.T) {
 
 	if _, err := ScanTarget(filepath.Join(dir, "does-not-exist")); err == nil {
 		t.Fatal("expected error for missing target")
+	}
+}
+
+func TestAsar009HeaderHashValidationAndPlaceholderFilter(t *testing.T) {
+	dir := t.TempDir()
+	macApp := filepath.Join(dir, "HashCheck.app")
+	resDir := filepath.Join(macApp, "Contents", "Resources")
+	if err := os.MkdirAll(filepath.Join(macApp, "Contents", "MacOS"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(resDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var macBin []byte
+	macBin = append(macBin, make([]byte, 1<<20)...)
+	macBin = append(macBin, fuses.Sentinel...)
+	macBin = append(macBin, 1, 9)
+	macBin = append(macBin, []byte("010011101")...)
+	if err := os.WriteFile(filepath.Join(macApp, "Contents", "MacOS", "HashCheck"), macBin, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rawAsar, _ := asar.Build(map[string][]byte{"package.json": []byte(`{"name":"ok","main":"index.js"}`)})
+	if err := os.WriteFile(filepath.Join(resDir, "app.asar"), rawAsar, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a, err := asar.OpenBytes("app.asar", rawAsar)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 1. Wrong hash -> CRITICAL ASAR-009
+	badPlist := `<plist><dict><key>ElectronAsarIntegrity</key><dict><key>Resources/app.asar</key><dict><key>hash</key><string>` + strings.Repeat("a", 64) + `</string></dict></dict></dict></plist>`
+	if err := os.WriteFile(filepath.Join(macApp, "Contents", "Info.plist"), []byte(badPlist), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	repBad, err := ScanTarget(macApp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if repBad.CriticalCount != 1 || repBad.Findings[0].RuleID != "ASAR-009" {
+		t.Fatalf("expected CRITICAL ASAR-009 on hash mismatch, got %+v", repBad.Findings)
+	}
+
+	// 2. Exact header hash -> zero ASAR-009 findings
+	goodPlist := strings.ReplaceAll(badPlist, strings.Repeat("a", 64), a.HeaderHash)
+	if err := os.WriteFile(filepath.Join(macApp, "Contents", "Info.plist"), []byte(goodPlist), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	repGood, err := ScanTarget(macApp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repGood.Findings) != 0 {
+		t.Fatalf("expected 0 findings on matching ElectronAsarIntegrity hash, got %+v", repGood.Findings)
+	}
+
+	// 3. Placeholder/low-entropy tokens must not fire ASAR-007
+	repPH := &AppReport{Target: "docs.js"}
+	AuditSourceBytes(repPH, "docs.js", []byte(`const k1 = "ghp_example12345678901234567890"; const k2 = "sk-`+strings.Repeat("a", 32)+`";`))
+	if len(repPH.Findings) != 0 {
+		t.Fatalf("expected placeholder tokens filtered, got %+v", repPH.Findings)
 	}
 }

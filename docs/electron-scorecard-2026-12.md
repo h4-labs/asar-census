@@ -7,7 +7,7 @@ Reproducible offline audit of official public GitHub Release archives (`.tar.gz`
 ```bash
 go build -o /tmp/asar-census ./cmd/asar-census
 python3 scripts/run_scorecard.py --bin /tmp/asar-census --max-apps 30 --out docs/electron_scorecard_2026-12-23.json
-python3 scripts/expand_scorecard.py --bin /tmp/asar-census --scorecard docs/electron_scorecard_2026-12-23.json --target-total 50
+python3 scripts/expand_scorecard.py --bin /tmp/asar-census --scorecard docs/electron_scorecard_2026-12-23.json --target-total 70
 python3 scripts/build_scorecard_site.py
 ```
 

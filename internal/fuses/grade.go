@@ -3,7 +3,6 @@ package fuses
 import (
 	"fmt"
 	"html"
-	"strconv"
 	"strings"
 )
 
@@ -21,8 +20,12 @@ func Grade(fr *FuseReport) (grade, color, reason string) {
 	onlyAsar := b["OnlyLoadAppFromAsar"] == StateEnable
 	cookie := b["EnableCookieEncryption"] == StateEnable
 
-	if isPreCVE202670597(fr.ElectronVersion) {
-		return "F", "#f85149", "EOL Electron " + fr.ElectronVersion + " (predates 39.8.8/40.9.0/41.2.1; CVE-2026-70597 affects macOS)"
+	if IsVulnerableToCVE202670597(fr.ElectronVersion) {
+		lowPath := strings.ToLower(strings.ReplaceAll(fr.BinaryPath, "\\", "/"))
+		if strings.Contains(lowPath, ".app/") || strings.Contains(lowPath, "electron framework") {
+			return "F", "#f85149", "macOS Electron " + fr.ElectronVersion + " predates CVE-2026-70597 fixes (39.8.8/40.9.0/41.2.1)"
+		}
+		return "F", "#f85149", "EOL Electron " + fr.ElectronVersion + " (< 39.8.8/40.9.0/41.2.1)"
 	}
 	if execOff && asarInt && onlyAsar && cookie {
 		return "A+", "#2ea043", "exec/debug disabled, ASAR integrity + cookie encryption enabled"
@@ -46,31 +49,6 @@ func Grade(fr *FuseReport) (grade, color, reason string) {
 		return "D", "#db6d28", fmt.Sprintf("partial exec/debug hardening (%d/3 disabled)", disabledCount)
 	}
 	return "F", "#f85149", "RunAsNode, NODE_OPTIONS, and --inspect all enabled"
-}
-
-func isPreCVE202670597(ver string) bool {
-	parts := strings.Split(strings.TrimSpace(ver), ".")
-	if len(parts) < 3 {
-		return false
-	}
-	maj, err1 := strconv.Atoi(parts[0])
-	min, err2 := strconv.Atoi(parts[1])
-	pat, err3 := strconv.Atoi(parts[2])
-	if err1 != nil || err2 != nil || err3 != nil || maj <= 0 {
-		return false
-	}
-	switch {
-	case maj < 39:
-		return true
-	case maj == 39:
-		return min < 8 || (min == 8 && pat < 8)
-	case maj == 40:
-		return min < 9
-	case maj == 41:
-		return min < 2 || (min == 2 && pat < 1)
-	default:
-		return false
-	}
 }
 
 // RenderBadgeSVG returns a self-contained flat SVG shield summarizing the fuse grade.

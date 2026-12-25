@@ -2,7 +2,9 @@ package asar
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -52,6 +54,7 @@ type FileEntry struct {
 type Archive struct {
 	Path       string
 	DataOffset int64
+	HeaderHash string // SHA-256 hex digest of raw header JSON bytes (ElectronAsarIntegrity)
 	Header     HeaderNode
 	Entries    []FileEntry
 	UnpackedN  int
@@ -113,9 +116,11 @@ func parseReader(name string, r io.ReaderAt, mem []byte) (*Archive, error) {
 	if err := json.Unmarshal(jsonBuf, &root); err != nil {
 		return nil, fmt.Errorf("asar: parse header JSON: %w", err)
 	}
+	hdrSum := sha256.Sum256(jsonBuf)
 	a := &Archive{
 		Path:       name,
 		DataOffset: int64(8 + hdrObjSize),
+		HeaderHash: hex.EncodeToString(hdrSum[:]),
 		Header:     root,
 		buf:        mem,
 	}

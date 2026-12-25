@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -33,6 +34,7 @@ type AppReport struct {
 	Target        string            `json:"target"`
 	BinaryPath    string            `json:"binaryPath,omitempty"`
 	AsarPath      string            `json:"asarPath,omitempty"`
+	AsarHdrSHA256 string            `json:"asarHeaderSha256,omitempty"`
 	Fuses         *fuses.FuseReport `json:"fuses,omitempty"`
 	AsarFiles     int               `json:"asarFiles"`
 	UnpackedFiles int               `json:"unpackedFiles"`
@@ -260,6 +262,9 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 	}
 	for _, re := range reSecrets {
 		if m := re.FindString(src); m != "" {
+			if isPlaceholderOrLowEntropy(m) {
+				continue
+			}
 			prefix := m
 			if len(prefix) > 6 {
 				prefix = prefix[:6]
@@ -292,6 +297,43 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			Remediation: "Set package.json main to a normalized relative path inside app.asar.",
 		})
 	}
+}
+
+func isPlaceholderOrLowEntropy(s string) bool {
+	low := strings.ToLower(s)
+	for _, p := range []string{"example", "placeholder", "your_api", "your-api", "dummy", "redacted", "changeme", "xxxxxxxx", "00000000", "11111111", "aaaaaaaa", "test_key", "fake_key"} {
+		if strings.Contains(low, p) {
+			return true
+		}
+	}
+	body := s
+	if idx := strings.LastIndexAny(s, "-_."); idx >= 0 && idx+1 < len(s) {
+		body = s[idx+1:]
+	}
+	if len(body) < 12 {
+		return true
+	}
+	var counts [256]int
+	uniq := 0
+	for i := 0; i < len(body); i++ {
+		if counts[body[i]] == 0 {
+			uniq++
+		}
+		counts[body[i]]++
+	}
+	if uniq <= 4 {
+		return true
+	}
+	n := float64(len(body))
+	var ent float64
+	for _, c := range counts {
+		if c == 0 {
+			continue
+		}
+		p := float64(c) / n
+		ent -= p * math.Log2(p)
+	}
+	return ent < 3.0
 }
 
 func hasUnvalidatedOpenExternal(src string) bool {
@@ -350,6 +392,7 @@ func isScannableFile(p string) bool {
 // AuditAsar audits all first-party JS/TS/JSON entries inside an open Archive.
 func AuditAsar(rep *AppReport, a *asar.Archive) {
 	rep.AsarPath = a.Path
+	rep.AsarHdrSHA256 = a.HeaderHash
 	rep.AsarFiles = len(a.Entries)
 	rep.UnpackedFiles = a.UnpackedN
 	for _, e := range a.Entries {
@@ -484,6 +527,8 @@ func ScanTarget(target string) (*AppReport, error) {
 	return rep, nil
 }
 
+var reHex64 = regexp.MustCompile(`(?i)\b([0-9a-f]{64})\b`)
+
 func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 	if len(plistPaths) == 0 {
 		return
@@ -497,7 +542,9 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 	if err != nil {
 		return
 	}
-	if !strings.Contains(string(b), "ElectronAsarIntegrity") {
+	txt := string(b)
+	idx := strings.Index(txt, "ElectronAsarIntegrity")
+	if idx < 0 {
 		rep.add(Finding{
 			RuleID:      "ASAR-009",
 			CWE:         "CWE-345",
@@ -508,7 +555,45 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 			Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED but Contents/Info.plist lacks ElectronAsarIntegrity header hash entries",
 			Remediation: "Populate ElectronAsarIntegrity in Contents/Info.plist during signing/packaging.",
 		})
+		return
 	}
+	if rep.AsarHdrSHA256 == "" {
+		return
+	}
+	sub := txt[idx:]
+	if len(sub) > 1024 {
+		sub = sub[:1024]
+	}
+	hashes := reHex64.FindAllString(sub, -1)
+	if len(hashes) == 0 {
+		rep.add(Finding{
+			RuleID:      "ASAR-009",
+			CWE:         "CWE-345",
+			Severity:    "HIGH",
+			Target:      p,
+			Location:    p,
+			Title:       "Malformed ElectronAsarIntegrity Hash in macOS Info.plist",
+			Detail:      "ElectronAsarIntegrity key is present but no 64-hex SHA-256 digest was found within its plist block",
+			Remediation: "Regenerate ElectronAsarIntegrity SHA-256 header hash during packaging.",
+		})
+		return
+	}
+	want := strings.ToLower(rep.AsarHdrSHA256)
+	for _, h := range hashes {
+		if strings.ToLower(h) == want {
+			return
+		}
+	}
+	rep.add(Finding{
+		RuleID:      "ASAR-009",
+		CWE:         "CWE-345",
+		Severity:    "CRITICAL",
+		Target:      p,
+		Location:    p,
+		Title:       "ElectronAsarIntegrity SHA-256 Mismatch in macOS Info.plist",
+		Detail:      "app.asar header SHA-256 (" + want[:12] + "...) does not match Info.plist ElectronAsarIntegrity hash (" + strings.ToLower(hashes[0])[:12] + "...)",
+		Remediation: "Rebuild and re-sign the macOS bundle so Info.plist matches the packaged app.asar header hash.",
+	})
 }
 
 func checkSiblingUnpackedAppDir(rep *AppReport, asarPath string) {
