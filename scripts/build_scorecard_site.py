@@ -120,7 +120,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
             w.writerow(row)
 
 
-def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, parity_audit: dict | None = None, cs_audit: dict | None = None) -> None:
+def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, parity_audit: dict | None = None, cs_audit: dict | None = None, win_audit: dict | None = None) -> None:
     # Strip raw ASAR-* heuristic counts from the public visual matrix (raw JSON link preserves them).
     slim_rows = []
     for r in scorecard.get("results", []):
@@ -198,6 +198,25 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
             "nodeOpts": f.get("EnableNodeOptionsEnvironmentVariable", "N/A"),
             "asarInt": f.get("EnableEmbeddedAsarIntegrityValidation", "N/A"),
         })
+    win_rows = []
+    for r in (win_audit or {}).get("results") or []:
+        ap = r.get("appPE") or {}
+        ip = r.get("installerPE")
+        mc = r.get("macos") or {}
+        win_rows.append({
+            "repo": r.get("repo", ""),
+            "tag": r.get("winTag", ""),
+            "kind": r.get("kind", "zip"),
+            "appSigned": bool(ap.get("signed")),
+            "instSigned": (bool(ip.get("signed")) if ip is not None else None),
+            "dig": ("sha1+nested" if (ap.get("hasSha1") and ap.get("hasNestedSig")) else (",".join(ap.get("digestAlgs") or []) or "")),
+            "ts": bool(ap.get("hasTimestamp")),
+            "cn": ap.get("signerCN", ""),
+            "macSigned": bool(mc.get("signedAll")) and not bool(mc.get("adhocAny")),
+            "macAdhoc": bool(mc.get("adhocAny")),
+            "macHR": bool(mc.get("hardenedRuntimeAll")),
+            "winAsarInt": r.get("winAsarInt", "N/A"),
+        })
     embedded = json.dumps({
         "generatedAt": scorecard.get("generatedAt", ""),
         "appsAudited": len(slim_rows),
@@ -208,6 +227,8 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
         "parityRows": parity_rows,
         "csGeneratedAt": (cs_audit or {}).get("generatedAt", ""),
         "csRows": cs_rows,
+        "winGeneratedAt": (win_audit or {}).get("generatedAt", ""),
+        "winRows": win_rows,
     }).replace("</", "<\\/")
 
     html = """<!doctype html>
@@ -288,6 +309,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-integrity-2026-12.md">macOS Audit</a>
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/parity-3os-2026-12.md">3-OS Parity</a>
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-codesign-2026-12.md">Codesign Audit</a>
+    <a href="https://github.com/h4-labs/asar-census/blob/main/docs/win-authenticode-2026-12.md">Win Signing</a>
     <a href="https://github.com/h4-labs/asar-census">GitHub</a>
   </div>
 </header>
@@ -403,6 +425,39 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
     </table>
   </div>
   <p class="sub" style="margin-top:8px">Note: Standard V8 entitlements (<code>allow-jit</code>, <code>allow-unsigned-executable-memory</code>) are omitted from the Injection column. <code>dlv</code> = <code>disable-library-validation</code>, <code>dyld</code> = <code>allow-dyld-environment-variables</code>, <code>dep</code> = <code>disable-executable-page-protection</code>, <code>dbg</code> = <code>cs.debugger</code>. Fuses (R/N/A) = RunAsNode / NODE_OPTS / AsarInt.</p>
+</section>
+
+<section id="win-authenticode" style="margin-top:28px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px">
+    <div>
+      <h2 style="font-size:17px;margin:0 0 4px">Windows PE Authenticode &amp; Cross-OS Signing Parity</h2>
+      <p class="sub" id="win-meta">Comparing Windows Authenticode PE signatures against macOS Developer ID / Hardened Runtime.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <button class="chip active" id="w-all" type="button">All (0)</button>
+      <button class="chip" id="w-maconly" type="button">macOS-Only Signed (0)</button>
+      <button class="chip" id="w-neither" type="button">Neither Signed (0)</button>
+      <button class="chip" id="w-instonly" type="button">Installer-Only (0)</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Tag (W)</th>
+          <th>App PE</th>
+          <th>Installer</th>
+          <th>Digest</th>
+          <th>Signer CN</th>
+          <th>macOS Sig</th>
+          <th>W AsarInt</th>
+        </tr>
+      </thead>
+      <tbody id="win-tbody"></tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:8px">Note: Checks embedded PE Authenticode <code>WIN_CERT_TYPE_PKCS_SIGNED_DATA</code> offline via Python + <code>openssl</code> (no CRL/OCSP/SmartScreen check). <code>vercel/hyper v3.4.1</code> is dual-signed (legacy SHA-1 primary + nested SHA-256). <code>RSSNext/Folo desktop/v1.19.0</code> signs its outer NSIS installer (SignPath Foundation) while leaving unpacked <code>Folo.exe</code> unsigned.</p>
 </section>
 
 <section id="macos-integrity" style="margin-top:28px">
@@ -802,10 +857,72 @@ function renderCodesignTable(){
   });
 });
 
+let winMode = "all";
+function renderWinTable(){
+  const wrows = (DATA.winRows || []).slice().sort((a, b) => {
+    if (a.appSigned !== b.appSigned) return a.appSigned ? 1 : -1;
+    return a.repo.localeCompare(b.repo);
+  });
+  const sec = document.getElementById("win-authenticode");
+  if (!wrows.length) {
+    if (sec) sec.style.display = "none";
+    return;
+  }
+  const appCnt = wrows.filter(r => r.appSigned).length;
+  const macOnlyCnt = wrows.filter(r => !r.appSigned && r.macSigned).length;
+  const neitherCnt = wrows.filter(r => !r.appSigned && !r.macSigned).length;
+  const instOnlyCnt = wrows.filter(r => !r.appSigned && r.instSigned === true).length;
+  document.getElementById("win-meta").textContent =
+    "Generated " + DATA.winGeneratedAt + " · " + wrows.length + " apps · " + appCnt + "/" + wrows.length +
+    " Windows app .exe signed · " + macOnlyCnt + " macOS-only signed · " + neitherCnt + " neither · " + instOnlyCnt + " installer-only";
+  document.getElementById("w-all").textContent = "All (" + wrows.length + ")";
+  document.getElementById("w-maconly").textContent = "macOS-Only Signed (" + macOnlyCnt + ")";
+  document.getElementById("w-neither").textContent = "Neither Signed (" + neitherCnt + ")";
+  document.getElementById("w-instonly").textContent = "Installer-Only (" + instOnlyCnt + ")";
+  const shown = wrows.filter(r => {
+    if (winMode === "maconly") return !r.appSigned && r.macSigned;
+    if (winMode === "neither") return !r.appSigned && !r.macSigned;
+    if (winMode === "instonly") return !r.appSigned && r.instSigned === true;
+    return true;
+  });
+  document.getElementById("win-tbody").innerHTML = shown.map(r => {
+    const url = "https://github.com/" + encodeURI(r.repo);
+    const appHtml = r.appSigned ? '<span class="badge b-good">yes</span>' : '<span class="badge b-bad">NO</span>';
+    const instHtml = r.instSigned === true ? '<span class="badge b-good">yes</span>' : (r.instSigned === false ? '<span class="badge b-bad">NO</span>' : '<span class="badge b-na">n/a (' + esc(r.kind) + ')</span>');
+    const digHtml = r.dig ? (r.dig === "sha1+nested" ? '<span class="badge b-warn" style="font-size:10px">sha1+nested</span>' : esc(r.dig)) : '<span class="badge b-na">—</span>';
+    const cnShort = r.cn ? (r.cn.length > 28 ? r.cn.slice(0, 27) + "…" : r.cn) : "—";
+    const macHtml = r.macAdhoc ? '<span class="badge b-warn">ad-hoc</span>' : (r.macHR ? '<span class="badge b-good">yes (HR)</span>' : (r.macSigned ? '<span class="badge b-good">yes</span>' : '<span class="badge b-bad">NO</span>'));
+    const aiHtml = r.winAsarInt === "ENABLED" ? '<span class="badge b-good">ON</span>' : (r.winAsarInt === "DISABLED" ? '<span class="badge b-bad">OFF</span>' : '<span class="badge b-na">N/A</span>');
+    return '<tr>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
+      '<td>' + esc(r.tag) + '</td>' +
+      '<td>' + appHtml + '</td>' +
+      '<td>' + instHtml + '</td>' +
+      '<td>' + digHtml + '</td>' +
+      '<td title="' + esc(r.cn) + '">' + esc(cnShort) + '</td>' +
+      '<td>' + macHtml + '</td>' +
+      '<td>' + aiHtml + '</td>' +
+      '</tr>';
+  }).join("");
+}
+["all","maconly","neither","instonly"].forEach(mode => {
+  const btn = document.getElementById("w-" + mode);
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    winMode = mode;
+    ["all","maconly","neither","instonly"].forEach(m => {
+      const x = document.getElementById("w-" + m);
+      if (x) x.classList.toggle("active", m === mode);
+    });
+    renderWinTable();
+  });
+});
+
 renderSummary();
 renderTable();
 renderParityTable();
 renderCodesignTable();
+renderWinTable();
 renderMacTable();
 </script>
 </body>
@@ -831,8 +948,10 @@ def main() -> int:
     parity_audit = json.load(open(parity_json, "r", encoding="utf-8")) if os.path.isfile(parity_json) else None
     cs_json = os.path.join(os.path.dirname(args.json_in), "macos_codesign_2026-12.json")
     cs_audit = json.load(open(cs_json, "r", encoding="utf-8")) if os.path.isfile(cs_json) else None
+    win_json = os.path.join(os.path.dirname(args.json_in), "win_authenticode_2026-12.json")
+    win_audit = json.load(open(win_json, "r", encoding="utf-8")) if os.path.isfile(win_json) else None
     build_csv(scorecard.get("results", []), args.csv_out)
-    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit, parity_audit=parity_audit, cs_audit=cs_audit)
+    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit, parity_audit=parity_audit, cs_audit=cs_audit, win_audit=win_audit)
     shutil.copy2(args.json_in, os.path.join(args.site_dir, os.path.basename(args.json_in)))
     shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
     if mac_audit is not None:
@@ -841,7 +960,9 @@ def main() -> int:
         shutil.copy2(parity_json, os.path.join(args.site_dir, os.path.basename(parity_json)))
     if cs_audit is not None:
         shutil.copy2(cs_json, os.path.join(args.site_dir, os.path.basename(cs_json)))
-    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS, {len((parity_audit or {}).get('results') or [])} 3-OS, {len((cs_audit or {}).get('results') or [])} codesign)")
+    if win_audit is not None:
+        shutil.copy2(win_json, os.path.join(args.site_dir, os.path.basename(win_json)))
+    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS, {len((parity_audit or {}).get('results') or [])} 3-OS, {len((cs_audit or {}).get('results') or [])} codesign, {len((win_audit or {}).get('results') or [])} win-auth)")
     return 0
 
 

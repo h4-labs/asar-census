@@ -1,0 +1,1713 @@
+{
+  "generatedAt": "2026-12-25T03:33:25Z",
+  "sourceInventory": "docs/parity_3os_2026-12.json",
+  "appsAudited": 44,
+  "skipped": [],
+  "results": [
+    {
+      "repo": "antares-sql/antares",
+      "winTag": "v1.0.0",
+      "asset": "Antares-1.0.0-portable.exe",
+      "kind": "exe",
+      "sha256": "dea79d1ea94a838207c0ee4899eae37f091a6250e53b86e6de77118c6ca991a3",
+      "matchesParitySha256": true,
+      "electronVersion": "45.3.4",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Antares.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": true,
+        "hardenedRuntimeAll": false,
+        "teamIds": []
+      }
+    },
+    {
+      "repo": "arduino/arduino-ide",
+      "winTag": "2.3.11",
+      "asset": "arduino-ide_2.3.11_Windows_64bit.zip",
+      "kind": "zip",
+      "sha256": "c52f6bb6ae8ca511875d28b76d552c835a2f8c4dc0ef823614e0a107021a0544",
+      "matchesParitySha256": true,
+      "electronVersion": "30.1.2",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Arduino SA",
+        "issuerCN": "Sectigo Public Code Signing CA R36",
+        "notBefore": "Feb 22 00:00:00 2024 GMT",
+        "notAfter": "Feb 21 23:59:59 2027 GMT",
+        "exeName": "Arduino IDE.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "7KT7ZWMCJT"
+        ]
+      }
+    },
+    {
+      "repo": "Automattic/simplenote-electron",
+      "winTag": "v2.27.3",
+      "asset": "Simplenote-win-2.27.3-x64.exe",
+      "kind": "exe",
+      "sha256": "62fcec32d8f62ae53eb6cc73828e6af1d82d98297e3e8d044a444eb256f35d5d",
+      "matchesParitySha256": true,
+      "electronVersion": "34.1.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Automattic Inc.",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 03",
+        "notBefore": "Dec 20 04:52:53 2026 GMT",
+        "notAfter": "Dec 23 04:52:53 2026 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Automattic Inc.",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 03",
+        "notBefore": "Dec 20 04:52:53 2026 GMT",
+        "notAfter": "Dec 23 04:52:53 2026 GMT",
+        "exeName": "Simplenote.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "PZYM8XX95Q"
+        ]
+      }
+    },
+    {
+      "repo": "balena-io/etcher",
+      "winTag": "v2.1.12",
+      "asset": "Etcher-win32-x64-2.1.12.zip",
+      "kind": "zip",
+      "sha256": "97c7f1b4cd1892d804e6e12cc833d35f1fddce114459ae3cf652e80461621738",
+      "matchesParitySha256": true,
+      "electronVersion": "44.9.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Etcher.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "66H43P8FRG"
+        ]
+      }
+    },
+    {
+      "repo": "beekeeper-studio/beekeeper-studio",
+      "winTag": "v6.3.7",
+      "asset": "Beekeeper-Studio-6.3.7-portable.exe",
+      "kind": "exe",
+      "sha256": "f03434eaa41d4fb68e3ae28751cd4e54b563fca9af1e6f4a4f252daa0653bd1b",
+      "matchesParitySha256": true,
+      "electronVersion": "44.9.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Beekeeper Studio",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Jun 19 00:00:00 2026 GMT",
+        "notAfter": "Jul 23 23:59:59 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Beekeeper Studio",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Jun 19 00:00:00 2026 GMT",
+        "notAfter": "Jul 23 23:59:59 2027 GMT",
+        "exeName": "Beekeeper Studio.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "7KK583U8H2"
+        ]
+      }
+    },
+    {
+      "repo": "CherryHQ/cherry-studio",
+      "winTag": "v2.2.11",
+      "asset": "Cherry-Studio-2.2.11-win-x64-portable.exe",
+      "kind": "exe",
+      "sha256": "bddbc53ac9d20f21c3988b074f2bf444c37195654e09b94d3f50f7430acfec9c",
+      "matchesParitySha256": true,
+      "electronVersion": "45.8.2",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "\u4e0a\u6d77\u5343\u5f57\u79d1\u6280\u6709\u9650\u516c\u53f8",
+        "issuerCN": "GlobalSign GCC R45 EV CodeSigning CA 2020",
+        "notBefore": "Mar 19 09:22:29 2025 GMT",
+        "notAfter": "Mar 20 09:22:29 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "\u4e0a\u6d77\u5343\u5f57\u79d1\u6280\u6709\u9650\u516c\u53f8",
+        "issuerCN": "GlobalSign GCC R45 EV CodeSigning CA 2020",
+        "notBefore": "Mar 19 09:22:29 2025 GMT",
+        "notAfter": "Mar 20 09:22:29 2027 GMT",
+        "exeName": "Cherry Studio.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "87242QY66T"
+        ]
+      }
+    },
+    {
+      "repo": "dbgate/dbgate",
+      "winTag": "v7.4.0",
+      "asset": "dbgate-7.4.0-win_x64.zip",
+      "kind": "zip",
+      "sha256": "220e724221795eb686ad7469cdaceff64b9dd5d7dac71f6b1f550b50dca5223a",
+      "matchesParitySha256": true,
+      "electronVersion": "44.7.2",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "DbGate.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "79WVL87KXQ"
+        ]
+      }
+    },
+    {
+      "repo": "emqx/MQTTX",
+      "winTag": "v1.14.1",
+      "asset": "MQTTX-1.14.1-x64-win.zip",
+      "kind": "zip",
+      "sha256": "2e32c7b70defa71347be0a25fad2e401024a448b8b6b1f909a51e84e3d56d642",
+      "matchesParitySha256": true,
+      "electronVersion": "39.2.7",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "MQTTX.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "26N6HYJLZA"
+        ]
+      }
+    },
+    {
+      "repo": "Eugeny/tabby",
+      "winTag": "v1.0.238",
+      "asset": "tabby-1.0.238-portable-x64.zip",
+      "kind": "zip",
+      "sha256": "56de045fbb5a74d586903367d3f7227276d538281b0068d8132de3318cdd5019",
+      "matchesParitySha256": true,
+      "electronVersion": "43.7.0",
+      "winGrade": "C",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Eugen Pankov Softwareentwicklung",
+        "issuerCN": "DigiCert Trusted G4 Code Signing Europe RSA4096 SHA384 2023 CA1",
+        "notBefore": "Dec 16 00:00:00 2024 GMT",
+        "notAfter": "Dec 15 23:59:59 2027 GMT",
+        "exeName": "Tabby.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "V4JSMC46SY"
+        ]
+      }
+    },
+    {
+      "repo": "ferdium/ferdium-app",
+      "winTag": "v7.2.3",
+      "asset": "Ferdium-win-Portable-7.2.3-x64.exe",
+      "kind": "exe",
+      "sha256": "973ddb9d3c9d55a430e01760db7bcaede6d4a5240056443bafc0429685067b24",
+      "matchesParitySha256": true,
+      "electronVersion": "43.3.0",
+      "winGrade": "F",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Ferdium.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "55E9FPJ93P"
+        ]
+      }
+    },
+    {
+      "repo": "gitify-app/gitify",
+      "winTag": "v8.4.0",
+      "asset": "Gitify-Setup-8.4.0.exe",
+      "kind": "exe",
+      "sha256": "c1030eff0598f0a99c704bfd9fe7536e42a5714e33f61687e4a95bb533ffb853",
+      "matchesParitySha256": true,
+      "electronVersion": "45.8.1",
+      "winGrade": "A",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Gitify.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "5KD23H9729"
+        ]
+      }
+    },
+    {
+      "repo": "Legcord/Legcord",
+      "winTag": "v1.3.1",
+      "asset": "Legcord-1.3.1-win-x64.zip",
+      "kind": "zip",
+      "sha256": "36937b53c9eb898041d790a48faf0d6058f8dbdee6b34dc844bf67c69cc14c2e",
+      "matchesParitySha256": true,
+      "electronVersion": "44.9.0",
+      "winGrade": "B",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Legcord.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "8N66M2567D"
+        ]
+      }
+    },
+    {
+      "repo": "logseq/logseq",
+      "winTag": "2.0.4",
+      "asset": "Logseq-win-x64-2.0.4.zip",
+      "kind": "zip",
+      "sha256": "13fc81b1f1f298a9135d67c19ca30431b88e26b88ca8becadb1bceaafcbe39d2",
+      "matchesParitySha256": true,
+      "electronVersion": "42.11.16",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Logseq",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 04",
+        "notBefore": "Dec  3 06:13:06 2026 GMT",
+        "notAfter": "Dec  6 06:13:06 2026 GMT",
+        "exeName": "Logseq.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "K378MFWK59"
+        ]
+      }
+    },
+    {
+      "repo": "marktext/marktext",
+      "winTag": "v0.24.0",
+      "asset": "marktext-win-x64-0.24.0.zip",
+      "kind": "zip",
+      "sha256": "5128a043c6b450795e49804c18682c02b441f08cbc80fa9a46674a92aeda470d",
+      "matchesParitySha256": true,
+      "electronVersion": "45.0.0",
+      "winGrade": "D",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "marktext.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": true,
+        "hardenedRuntimeAll": false,
+        "teamIds": []
+      }
+    },
+    {
+      "repo": "mattermost/desktop",
+      "winTag": "v6.4.3",
+      "asset": "mattermost-desktop-6.4.3-win-x64.zip",
+      "kind": "zip",
+      "sha256": "fd0fdda703c70723d9e209ca26c05ac75573e19984e3c8b91d08f7a6eea7930d",
+      "matchesParitySha256": true,
+      "electronVersion": "45.2.1",
+      "winGrade": "B",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Mattermost",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 04",
+        "notBefore": "Dec 15 03:24:06 2026 GMT",
+        "notAfter": "Dec 18 03:24:06 2026 GMT",
+        "exeName": "Mattermost.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "UQ8HT4Q2XM"
+        ]
+      }
+    },
+    {
+      "repo": "mongodb-js/compass",
+      "winTag": "v1.55.0",
+      "asset": "mongodb-compass-1.55.0-win32-x64.zip",
+      "kind": "zip",
+      "sha256": "02119d871468e788659daa60f1d1aa4831c963cff9f0ae999108e122271d2175",
+      "matchesParitySha256": true,
+      "electronVersion": "45.8.2",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "MongoDB",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Dec  5 00:00:00 2024 GMT",
+        "notAfter": "Dec 10 23:59:59 2027 GMT",
+        "exeName": "MongoDBCompass.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "4XWMY46275"
+        ]
+      }
+    },
+    {
+      "repo": "pulsar-edit/pulsar",
+      "winTag": "v1.133.1",
+      "asset": "Windows.Pulsar-1.133.1-win.zip",
+      "kind": "zip",
+      "sha256": "040a75db0252378816c39582543336af869253a2df0b51422f09899dded766d2",
+      "matchesParitySha256": true,
+      "electronVersion": "32.3.3",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Pulsar.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "D3KV2P2CZ8"
+        ]
+      }
+    },
+    {
+      "repo": "RocketChat/Rocket.Chat.Electron",
+      "winTag": "4.20.0",
+      "asset": "rocketchat-4.20.0-win-x64.exe",
+      "kind": "exe",
+      "sha256": "7b7bf52187ad25a6eb9f682fb2caf704a3024b641acef1d0f66d518513e3ee08",
+      "matchesParitySha256": true,
+      "electronVersion": "43.9.2",
+      "winGrade": "A",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Rocket.Chat Technologies Corp.",
+        "issuerCN": "Sectigo Public Code Signing CA R36",
+        "notBefore": "Aug 26 00:00:00 2025 GMT",
+        "notAfter": "Aug 25 23:59:59 2028 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Rocket.Chat Technologies Corp.",
+        "issuerCN": "Sectigo Public Code Signing CA R36",
+        "notBefore": "Aug 26 00:00:00 2025 GMT",
+        "notAfter": "Aug 25 23:59:59 2028 GMT",
+        "exeName": "Rocket.Chat.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "S6UPZG7ZR3"
+        ]
+      }
+    },
+    {
+      "repo": "toeverything/AFFiNE",
+      "winTag": "v0.27.4",
+      "asset": "affine-0.27.4-stable-windows-x64.nsis.exe",
+      "kind": "exe",
+      "sha256": "80b6168bcdd3776b00b311386f60525e0d9ee90aef0e212b779087f3c8299f3c",
+      "matchesParitySha256": true,
+      "electronVersion": "39.8.10",
+      "winGrade": "A+",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "TOEVERYTHING PTE. LTD.",
+        "issuerCN": "GlobalSign GCC R45 CodeSigning CA 2020",
+        "notBefore": "Jul 13 04:56:11 2026 GMT",
+        "notAfter": "Aug 22 04:31:17 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "TOEVERYTHING PTE. LTD.",
+        "issuerCN": "GlobalSign GCC R45 CodeSigning CA 2020",
+        "notBefore": "Jul 13 04:56:11 2026 GMT",
+        "notAfter": "Aug 22 04:31:17 2027 GMT",
+        "exeName": "AFFiNE.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "73YMMDVT2M"
+        ]
+      }
+    },
+    {
+      "repo": "triliumnext/Trilium",
+      "winTag": "v0.108.1",
+      "asset": "TriliumNotes-v0.108.1-windows-x64.zip",
+      "kind": "zip",
+      "sha256": "607b7c859898cb903da954e3de1a16bd18f89dc253cd6588e24333b0684b16c3",
+      "matchesParitySha256": true,
+      "electronVersion": "45.4.1",
+      "winGrade": "A+",
+      "winAsarInt": "ENABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "NETINVENT",
+        "issuerCN": "Sectigo Public Code Signing CA EV E36",
+        "notBefore": "May  5 00:00:00 2026 GMT",
+        "notAfter": "Jun  8 23:59:59 2027 GMT",
+        "exeName": "trilium.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "6549K3VGX9"
+        ]
+      }
+    },
+    {
+      "repo": "upscayl/upscayl",
+      "winTag": "v2.15.0",
+      "asset": "upscayl-2.15.0-win.zip",
+      "kind": "zip",
+      "sha256": "6aa2f137ce45bac3877c5634bb0829f398ed757cbf4a72ccdef12b7473407823",
+      "matchesParitySha256": true,
+      "electronVersion": "27.3.11",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Upscayl.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "W2T4W74X87"
+        ]
+      }
+    },
+    {
+      "repo": "VSCodium/vscodium",
+      "winTag": "1.143.17232",
+      "asset": "VSCodium-win32-x64-1.143.17232.zip",
+      "kind": "zip",
+      "sha256": "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d",
+      "matchesParitySha256": true,
+      "electronVersion": "43.7.7",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "VSCodium.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "VC39D2VNQ7"
+        ]
+      }
+    },
+    {
+      "repo": "wavetermdev/waveterm",
+      "winTag": "v0.14.5",
+      "asset": "Wave-win32-x64-0.14.5.zip",
+      "kind": "zip",
+      "sha256": "61d132770a5b44a4ab1d6f4fe111fcb270047b97ef0e6f2d4f7d93562eea79dd",
+      "matchesParitySha256": true,
+      "electronVersion": "41.1.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Command Line Inc",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Aug 27 00:00:00 2025 GMT",
+        "notAfter": "Aug 27 23:59:59 2026 GMT",
+        "exeName": "Wave.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "M4LA8V687Y"
+        ]
+      }
+    },
+    {
+      "repo": "ytmdesktop/ytmdesktop",
+      "winTag": "v2.1.0",
+      "asset": "YouTube.Music.Desktop.App-2.1.0.Setup.exe",
+      "kind": "exe",
+      "sha256": "98c31b86946f89fda70c5a86e7ec1a7b4fe0a54f1f048e5d2cd072eec59b765d",
+      "matchesParitySha256": true,
+      "electronVersion": "45.0.0",
+      "winGrade": "A+",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "youtube-music-desktop-app.exe"
+      },
+      "macos": {
+        "signedAll": false,
+        "adhocAny": false,
+        "hardenedRuntimeAll": false,
+        "teamIds": []
+      }
+    },
+    {
+      "repo": "altair-graphql/altair",
+      "winTag": "v8.5.15",
+      "asset": "altair_8.5.15_x64_win.exe",
+      "kind": "exe",
+      "sha256": "24917d65ed5a4107ce5aad83cd3ce628f35724f99aacd0623ce59420b9293577",
+      "matchesParitySha256": true,
+      "electronVersion": "38.3.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Altair GraphQL Client.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "VAK3Y4DX24"
+        ]
+      }
+    },
+    {
+      "repo": "buttercup/buttercup-desktop",
+      "winTag": "v2.28.1",
+      "asset": "Buttercup-win-x64-2.28.1-portable.exe",
+      "kind": "exe",
+      "sha256": "f30da5efc63963b9cef765db45d241d87362d251e643f2d99d6c5ceef62bffd9",
+      "matchesParitySha256": true,
+      "electronVersion": "22.3.27",
+      "winGrade": "B",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": false,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "MadDev Oy",
+        "issuerCN": "Sectigo Public Code Signing CA E36",
+        "notBefore": "Jun 18 00:00:00 2024 GMT",
+        "notAfter": "Jun 18 23:59:59 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": false,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "MadDev Oy",
+        "issuerCN": "Sectigo Public Code Signing CA E36",
+        "notBefore": "Jun 18 00:00:00 2024 GMT",
+        "notAfter": "Jun 18 23:59:59 2027 GMT",
+        "exeName": "Buttercup.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "9D8F4J769D"
+        ]
+      }
+    },
+    {
+      "repo": "electron/fiddle",
+      "winTag": "v0.39.0",
+      "asset": "electron-fiddle-0.39.0-win32-x64-setup.exe",
+      "kind": "exe",
+      "sha256": "3ab13b8491e7548b6273cddba084e47c646196f1dd9f993a6e3e2795006adfb1",
+      "matchesParitySha256": true,
+      "electronVersion": "40.8.5",
+      "winGrade": "B",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "OpenJS Foundation",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Oct 27 00:00:00 2023 GMT",
+        "notAfter": "Oct 28 23:59:59 2026 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "OpenJS Foundation",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Oct 27 00:00:00 2023 GMT",
+        "notAfter": "Oct 28 23:59:59 2026 GMT",
+        "exeName": "electron-fiddle.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "UY52UFTVTM"
+        ]
+      }
+    },
+    {
+      "repo": "headsetapp/headset-electron",
+      "winTag": "v4.2.1",
+      "asset": "headset-4.2.1-setup.exe",
+      "kind": "exe",
+      "sha256": "22fe2a659c7bb613c979cbf17387f6b467b5db36ad0092186a5c0bb8dd6385e1",
+      "matchesParitySha256": true,
+      "electronVersion": "14.2.9",
+      "winGrade": "F",
+      "winAsarInt": "N/A",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "headset.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "4BJNEK4V69"
+        ]
+      }
+    },
+    {
+      "repo": "Heroic-Games-Launcher/HeroicGamesLauncher",
+      "winTag": "v2.22.4",
+      "asset": "Heroic-2.22.4-Portable-x64.exe",
+      "kind": "exe",
+      "sha256": "8ee32f595545bd12b02aa1f84da75c0cc87208d93a47a0887a7eeb1165076bca",
+      "matchesParitySha256": true,
+      "electronVersion": "43.1.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "SignPath Foundation",
+        "issuerCN": "GlobalSign GCC R45 CodeSigning CA 2020",
+        "notBefore": "Jan 26 12:01:54 2026 GMT",
+        "notAfter": "Sep  7 17:23:55 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "SignPath Foundation",
+        "issuerCN": "GlobalSign GCC R45 CodeSigning CA 2020",
+        "notBefore": "Jan 26 12:01:54 2026 GMT",
+        "notAfter": "Sep  7 17:23:55 2027 GMT",
+        "exeName": "Heroic.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "DLB2RYLUDX"
+        ]
+      }
+    },
+    {
+      "repo": "httpie/desktop",
+      "winTag": "v2025.2.0",
+      "asset": "HTTPie-Setup-2025.2.0.exe",
+      "kind": "exe",
+      "sha256": "17f0e0312ac813cd6517b271bff4c0af74d452822075e97bc26e420de0800ed5",
+      "matchesParitySha256": true,
+      "electronVersion": "21.2.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "HTTPie.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "8T89SYW982"
+        ]
+      }
+    },
+    {
+      "repo": "laurent22/joplin",
+      "winTag": "v3.7.27",
+      "asset": "JoplinPortable.exe",
+      "kind": "exe",
+      "sha256": "33e12c66d728849d61d2d5a240db824bb8d3a9b61b646d6440b7e80fd81b6596",
+      "matchesParitySha256": true,
+      "electronVersion": "42.11.18",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Joplin",
+        "issuerCN": "SSL.com Code Signing Intermediate CA RSA R1",
+        "notBefore": "Oct  4 02:56:36 2025 GMT",
+        "notAfter": "Oct  3 02:56:36 2028 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Joplin",
+        "issuerCN": "SSL.com Code Signing Intermediate CA RSA R1",
+        "notBefore": "Oct  4 02:56:36 2025 GMT",
+        "notAfter": "Oct  3 02:56:36 2028 GMT",
+        "exeName": "Joplin.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "A9BXAFS6CT"
+        ]
+      }
+    },
+    {
+      "repo": "lutzroeder/netron",
+      "winTag": "v9.4.1",
+      "asset": "Netron-Setup-9.4.1.exe",
+      "kind": "exe",
+      "sha256": "f9988fb3f4fa0d8a2710207784e33b541b8eea5b47b270723ef77584522d6973",
+      "matchesParitySha256": true,
+      "electronVersion": "45.8.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Lutz Roeder",
+        "issuerCN": "Microsoft ID Verified CS EOC CA 03",
+        "notBefore": "Dec 16 17:17:51 2026 GMT",
+        "notAfter": "Dec 19 17:17:51 2026 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Lutz Roeder",
+        "issuerCN": "Microsoft ID Verified CS EOC CA 03",
+        "notBefore": "Dec 16 17:17:51 2026 GMT",
+        "notAfter": "Dec 19 17:17:51 2026 GMT",
+        "exeName": "Netron.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "W72HKFW6P5"
+        ]
+      }
+    },
+    {
+      "repo": "massCodeIO/massCode",
+      "winTag": "v6.5.1",
+      "asset": "massCode-6.5.1-x64-portable.exe",
+      "kind": "exe",
+      "sha256": "dd7de24ebda9079c9406be7dc3533f2e18c6cebcb86088d1d1b6723d344c7e95",
+      "matchesParitySha256": true,
+      "electronVersion": "34.1.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "massCode.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "GCU493MNF8"
+        ]
+      }
+    },
+    {
+      "repo": "RSSNext/Folo",
+      "winTag": "desktop/v1.19.0",
+      "asset": "Folo-1.19.0-windows-x64.exe",
+      "kind": "exe",
+      "sha256": "5f17bacaba296f74dc39d44109cd88c4f5eff989499087a3d3a21a22ff5a0916",
+      "matchesParitySha256": true,
+      "electronVersion": "44.4.3",
+      "winGrade": "A+",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "SignPath Foundation",
+        "issuerCN": "GlobalSign GCC R45 CodeSigning CA 2020",
+        "notBefore": "Mar 26 09:07:15 2025 GMT",
+        "notAfter": "Sep  7 17:23:55 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Folo.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "492J8Q67PF"
+        ]
+      }
+    },
+    {
+      "repo": "session-foundation/session-desktop",
+      "winTag": "v1.19.2",
+      "asset": "session-desktop-win-x64-1.19.2.exe",
+      "kind": "exe",
+      "sha256": "837b017d3db53626ef785a84e9fb86f20a8ba281ac3e87ad4a712bb341dc8124",
+      "matchesParitySha256": true,
+      "electronVersion": "40.0.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Session Technology Stiftung",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Nov 25 00:00:00 2024 GMT",
+        "notAfter": "Nov 25 23:59:59 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Session Technology Stiftung",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Nov 25 00:00:00 2024 GMT",
+        "notAfter": "Nov 25 23:59:59 2027 GMT",
+        "exeName": "Session.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "SUQ8J2PCT7"
+        ]
+      }
+    },
+    {
+      "repo": "sindresorhus/caprine",
+      "winTag": "v2.61.0",
+      "asset": "Caprine-Setup-2.61.0.exe",
+      "kind": "exe",
+      "sha256": "0ef4bb19f540d87356bd33d8d8d8341be279cf4b160a700b6b3d56148d73f8f5",
+      "matchesParitySha256": true,
+      "electronVersion": "29.0.1",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": []
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Caprine.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "YG56YK5RN5"
+        ]
+      }
+    },
+    {
+      "repo": "standardnotes/app",
+      "winTag": "@standardnotes/desktop@3.203.0",
+      "asset": "standard-notes-3.203.0-win-x64.exe",
+      "kind": "exe",
+      "sha256": "2859c9bb9027c6800bd3c882770ef2fb1a172310481c4e9bc11d0d94f3ddc142",
+      "matchesParitySha256": true,
+      "electronVersion": "35.2.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Proton AG",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Mar 17 00:00:00 2025 GMT",
+        "notAfter": "Mar 16 23:59:59 2028 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Proton AG",
+        "issuerCN": "Sectigo Public Code Signing CA EV R36",
+        "notBefore": "Mar 17 00:00:00 2025 GMT",
+        "notAfter": "Mar 16 23:59:59 2028 GMT",
+        "exeName": "Standard Notes.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "HKF9BXSN95"
+        ]
+      }
+    },
+    {
+      "repo": "streetwriters/notesnook",
+      "winTag": "v3.4.15",
+      "asset": "notesnook_win_x64_portable.exe",
+      "kind": "exe",
+      "sha256": "f099822104b119d567819b60c035da9e9bd7fe1d8be71be99d27fbbdd68b5247",
+      "matchesParitySha256": true,
+      "electronVersion": "37.10.3",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Streetwriters Private Limited",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 04",
+        "notBefore": "Dec 11 04:38:02 2026 GMT",
+        "notAfter": "Dec 14 04:38:02 2026 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Streetwriters Private Limited",
+        "issuerCN": "Microsoft ID Verified CS AOC CA 04",
+        "notBefore": "Dec 11 04:38:02 2026 GMT",
+        "notAfter": "Dec 14 04:38:02 2026 GMT",
+        "exeName": "Notesnook.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "53CWBG3QUC"
+        ]
+      }
+    },
+    {
+      "repo": "trezor/trezor-suite",
+      "winTag": "v26.12.1",
+      "asset": "Trezor-Suite-26.12.1-win-x64.exe",
+      "kind": "exe",
+      "sha256": "15cbfff83c475a3aa0641295abf8171995335e344a3ff2bf3d79ce12662ab745",
+      "matchesParitySha256": true,
+      "electronVersion": "44.11.2",
+      "winGrade": "D",
+      "winAsarInt": "ENABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Trezor Company s.r.o.",
+        "issuerCN": "Sectigo Public Code Signing CA R36",
+        "notBefore": "May 27 00:00:00 2024 GMT",
+        "notAfter": "May 27 23:59:59 2027 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Trezor Company s.r.o.",
+        "issuerCN": "Sectigo Public Code Signing CA R36",
+        "notBefore": "May 27 00:00:00 2024 GMT",
+        "notAfter": "May 27 23:59:59 2027 GMT",
+        "exeName": "Trezor Suite.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "C3P22XVH2C"
+        ]
+      }
+    },
+    {
+      "repo": "usebruno/bruno",
+      "winTag": "v4.4.0",
+      "asset": "bruno_4.4.0_x64_win.zip",
+      "kind": "zip",
+      "sha256": "6a81d51c8fe9f3d2bbb63febff95d93871b48b2340d0f73c65f162522a522821",
+      "matchesParitySha256": true,
+      "electronVersion": "43.8.4",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Bruno Software Inc",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Apr 11 00:00:00 2025 GMT",
+        "notAfter": "Apr 10 23:59:59 2028 GMT",
+        "exeName": "Bruno.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "W7LPPWA48L"
+        ]
+      }
+    },
+    {
+      "repo": "Vencord/Vesktop",
+      "winTag": "v1.7.3",
+      "asset": "Vesktop-1.7.3-win.zip",
+      "kind": "zip",
+      "sha256": "d1113378b0788b383afb1b213982f0e7ff8b866c47651d34f6e235a9046e3223",
+      "matchesParitySha256": true,
+      "electronVersion": "45.8.2",
+      "winGrade": "B",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "vesktop.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "N3WUQV79ZX"
+        ]
+      }
+    },
+    {
+      "repo": "vercel/hyper",
+      "winTag": "v3.4.1",
+      "asset": "Hyper-Setup-3.4.1.exe",
+      "kind": "exe",
+      "sha256": "917fb88da238d3e2cbca9173a2ba1c9b4d298e94b283b480489e327051ee7b4f",
+      "matchesParitySha256": true,
+      "electronVersion": "20.3.6",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha1"
+        ],
+        "hasSha1": true,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Vercel Inc",
+        "issuerCN": "DigiCert SHA2 Assured ID Code Signing CA",
+        "notBefore": "May 19 00:00:00 2021 GMT",
+        "notAfter": "May 23 23:59:59 2024 GMT"
+      },
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha1"
+        ],
+        "hasSha1": true,
+        "hasTimestamp": true,
+        "hasNestedSig": true,
+        "selfSigned": false,
+        "signerCN": "Vercel Inc",
+        "issuerCN": "DigiCert SHA2 Assured ID Code Signing CA",
+        "notBefore": "May 19 00:00:00 2021 GMT",
+        "notAfter": "May 23 23:59:59 2024 GMT",
+        "exeName": "Hyper.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "JW6Y669B67"
+        ]
+      }
+    },
+    {
+      "repo": "viarotel-org/escrcpy",
+      "winTag": "v3.3.1",
+      "asset": "Escrcpy-3.3.1-win-x64.zip",
+      "kind": "zip",
+      "sha256": "e825299d5b6ac1f864c96baac4c9af72c05b5c93e5d9ac3adb051bf5d8655fa2",
+      "matchesParitySha256": true,
+      "electronVersion": "42.1.0",
+      "winGrade": "F",
+      "winAsarInt": "DISABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": false,
+        "sigCount": 0,
+        "digestAlgs": [],
+        "exeName": "Escrcpy.exe"
+      },
+      "macos": {
+        "signedAll": false,
+        "adhocAny": false,
+        "hardenedRuntimeAll": false,
+        "teamIds": []
+      }
+    },
+    {
+      "repo": "bitwarden/clients",
+      "winTag": "desktop-v2026.11.2",
+      "asset": "oss-bitwarden-2026.11.2-x64.nsis.7z",
+      "kind": "7z",
+      "sha256": "e0f82ebd87ca41569ffe697fdfc477fc6f6ec8a3b6f44cbb0a2a9b13a14dae85",
+      "matchesParitySha256": true,
+      "electronVersion": "45.4.1",
+      "winGrade": "A+",
+      "winAsarInt": "ENABLED",
+      "installerPE": null,
+      "appPE": {
+        "isPE": true,
+        "signed": true,
+        "sigCount": 1,
+        "digestAlgs": [
+          "sha256"
+        ],
+        "hasSha1": false,
+        "hasTimestamp": true,
+        "hasNestedSig": false,
+        "selfSigned": false,
+        "signerCN": "Bitwarden Inc.",
+        "issuerCN": "DigiCert Trusted G4 Code Signing RSA4096 SHA384 2021 CA1",
+        "notBefore": "Apr 28 00:00:00 2026 GMT",
+        "notAfter": "Jul 30 23:59:59 2027 GMT",
+        "exeName": "Bitwarden.exe"
+      },
+      "macos": {
+        "signedAll": true,
+        "adhocAny": false,
+        "hardenedRuntimeAll": true,
+        "teamIds": [
+          "LTZ2PFU5D6"
+        ]
+      }
+    }
+  ]
+}
