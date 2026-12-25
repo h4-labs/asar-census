@@ -120,7 +120,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
             w.writerow(row)
 
 
-def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, parity_audit: dict | None = None) -> None:
+def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, parity_audit: dict | None = None, cs_audit: dict | None = None) -> None:
     # Strip raw ASAR-* heuristic counts from the public visual matrix (raw JSON link preserves them).
     slim_rows = []
     for r in scorecard.get("results", []):
@@ -176,6 +176,28 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
             "nodeOpts": [lf.get("EnableNodeOptionsEnvironmentVariable", "N/A"), mf.get("EnableNodeOptionsEnvironmentVariable", "N/A"), wf.get("EnableNodeOptionsEnvironmentVariable", "N/A")],
             "divs": list(r.get("divergentFuses") or []),
         })
+    cs_rows = []
+    for r in (cs_audit or {}).get("results") or []:
+        m = r.get("main") or {}
+        f = r.get("fuses") or {}
+        cs_rows.append({
+            "repo": r.get("repo", ""),
+            "tag": r.get("tag", ""),
+            "electronVersion": r.get("electronVersion", ""),
+            "grade": r.get("grade", "?"),
+            "signedAll": bool(m.get("signedAll")),
+            "signedAny": bool(m.get("signedAny")),
+            "adhoc": bool(m.get("adhocAny")),
+            "hr": bool(m.get("hardenedRuntimeAll")),
+            "teamId": ",".join(m.get("teamIds") or []),
+            "inj": list(m.get("injectionEntitlements") or []),
+            "tcc": list(m.get("tccEntitlements") or []),
+            "helperExtra": list(r.get("helperExtraInjectionEntitlements") or []),
+            "helperNoHR": bool(r.get("anyHelperMissingHardenedRuntime")),
+            "runAsNode": f.get("RunAsNode", "N/A"),
+            "nodeOpts": f.get("EnableNodeOptionsEnvironmentVariable", "N/A"),
+            "asarInt": f.get("EnableEmbeddedAsarIntegrityValidation", "N/A"),
+        })
     embedded = json.dumps({
         "generatedAt": scorecard.get("generatedAt", ""),
         "appsAudited": len(slim_rows),
@@ -184,6 +206,8 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, pa
         "macRows": mac_rows,
         "parityGeneratedAt": (parity_audit or {}).get("generatedAt", ""),
         "parityRows": parity_rows,
+        "csGeneratedAt": (cs_audit or {}).get("generatedAt", ""),
+        "csRows": cs_rows,
     }).replace("</", "<\\/")
 
     html = """<!doctype html>
@@ -263,6 +287,7 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
     <a href="macos_integrity_2026-12.json">macOS JSON</a>
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-integrity-2026-12.md">macOS Audit</a>
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/parity-3os-2026-12.md">3-OS Parity</a>
+    <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-codesign-2026-12.md">Codesign Audit</a>
     <a href="https://github.com/h4-labs/asar-census">GitHub</a>
   </div>
 </header>
@@ -343,6 +368,41 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
     </table>
   </div>
   <p class="sub" style="margin-top:8px">Note: Electron enforces <code>EnableEmbeddedAsarIntegrityValidation</code> on macOS and Windows only (not Linux). Disabling it only on Linux while keeping <code>OnlyLoadAppFromAsar=ENABLED</code> on all three OSes matches platform support; leaving it off on Windows or leaving <code>OnlyLoadAppFromAsar</code> off on Linux is an enforcement gap.</p>
+</section>
+
+<section id="macos-codesign" style="margin-top:28px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px">
+    <div>
+      <h2 style="font-size:17px;margin:0 0 4px">macOS Code-Signature, Hardened Runtime &amp; Entitlements Audit</h2>
+      <p class="sub" id="cs-meta">Offline Mach-O LC_CODE_SIGNATURE (CS_SuperBlob / CS_CodeDirectory / CSSLOT_ENTITLEMENTS) audit.</p>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <button class="chip active" id="cs-all" type="button">All (0)</button>
+      <button class="chip" id="cs-inj" type="button">Injection Ents (0)</button>
+      <button class="chip" id="cs-unsig" type="button">Unsigned / Ad-hoc (0)</button>
+      <button class="chip" id="cs-hgap" type="button">Helper Gap (0)</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Grade</th>
+          <th>Electron</th>
+          <th>Signed</th>
+          <th>HR</th>
+          <th>Team ID</th>
+          <th>Injection Ents (main)</th>
+          <th>TCC Ents</th>
+          <th>Helper Gap</th>
+          <th>Fuses (R/N/A)</th>
+        </tr>
+      </thead>
+      <tbody id="cs-tbody"></tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:8px">Note: Standard V8 entitlements (<code>allow-jit</code>, <code>allow-unsigned-executable-memory</code>) are omitted from the Injection column. <code>dlv</code> = <code>disable-library-validation</code>, <code>dyld</code> = <code>allow-dyld-environment-variables</code>, <code>dep</code> = <code>disable-executable-page-protection</code>, <code>dbg</code> = <code>cs.debugger</code>. Fuses (R/N/A) = RunAsNode / NODE_OPTS / AsarInt.</p>
 </section>
 
 <section id="macos-integrity" style="margin-top:28px">
@@ -656,9 +716,96 @@ if (pAllBtn && pDivBtn) {
   pDivBtn.addEventListener("click", () => { parityOnlyDiv = true; pDivBtn.classList.add("active"); pAllBtn.classList.remove("active"); renderParityTable(); });
 }
 
+let csMode = "all";
+function shortEnt(k){
+  const map = {
+    "com.apple.security.cs.disable-library-validation": "dlv",
+    "com.apple.security.cs.allow-dyld-environment-variables": "dyld",
+    "com.apple.security.cs.disable-executable-page-protection": "dep",
+    "com.apple.security.cs.debugger": "dbg",
+    "com.apple.security.get-task-allow": "get-task-allow",
+    "com.apple.security.device.audio-input": "mic",
+    "com.apple.security.device.camera": "cam",
+    "com.apple.security.automation.apple-events": "apple-events",
+    "com.apple.security.personal-information.location": "loc",
+    "com.apple.security.personal-information.addressbook": "contacts",
+    "com.apple.security.personal-information.calendars": "cal",
+  };
+  return map[k] || k.split(".").pop();
+}
+function renderCodesignTable(){
+  const crows = (DATA.csRows || []).slice().sort((a, b) => {
+    const ai = a.inj.length ? 0 : 1, bi = b.inj.length ? 0 : 1;
+    if (ai !== bi) return ai - bi;
+    if (a.hr !== b.hr) return a.hr ? 1 : -1;
+    return a.repo.localeCompare(b.repo);
+  });
+  const sec = document.getElementById("macos-codesign");
+  if (!crows.length) {
+    if (sec) sec.style.display = "none";
+    return;
+  }
+  const hrCnt = crows.filter(r => r.hr).length;
+  const injCnt = crows.filter(r => r.inj.length > 0).length;
+  const unsigCnt = crows.filter(r => !r.signedAll || r.adhoc).length;
+  const hgapCnt = crows.filter(r => r.helperExtra.length > 0 || r.helperNoHR).length;
+  document.getElementById("cs-meta").textContent =
+    "Generated " + DATA.csGeneratedAt + " · " + crows.length + " apps · " + hrCnt + "/" + crows.length +
+    " Hardened Runtime · " + injCnt + "/" + crows.length + " main injection ent(s) · " + unsigCnt + " unsigned/ad-hoc";
+  document.getElementById("cs-all").textContent = "All (" + crows.length + ")";
+  document.getElementById("cs-inj").textContent = "Injection Ents (" + injCnt + ")";
+  document.getElementById("cs-unsig").textContent = "Unsigned / Ad-hoc (" + unsigCnt + ")";
+  document.getElementById("cs-hgap").textContent = "Helper Gap (" + hgapCnt + ")";
+  const shown = crows.filter(r => {
+    if (csMode === "inj") return r.inj.length > 0;
+    if (csMode === "unsig") return !r.signedAll || r.adhoc;
+    if (csMode === "hgap") return r.helperExtra.length > 0 || r.helperNoHR;
+    return true;
+  });
+  document.getElementById("cs-tbody").innerHTML = shown.map(r => {
+    const url = "https://github.com/" + encodeURI(r.repo);
+    const sigHtml = r.adhoc ? '<span class="badge b-warn">ad-hoc</span>' : (r.signedAll ? '<span class="badge b-good">yes</span>' : '<span class="badge b-bad">NO</span>');
+    const hrHtml = r.hr ? '<span class="badge b-good">ON</span>' : '<span class="badge b-bad">OFF</span>';
+    const injHtml = r.inj.length
+      ? r.inj.map(k => '<span class="badge b-bad" style="margin-right:3px;font-size:10px" title="' + esc(k) + '">' + esc(shortEnt(k)) + '</span>').join("")
+      : '<span class="badge b-na">—</span>';
+    const tccHtml = r.tcc.length ? esc(r.tcc.map(shortEnt).join(", ")) : '<span class="badge b-na">—</span>';
+    const hg = [];
+    if (r.helperExtra.length) hg.push("+" + r.helperExtra.map(shortEnt).join(","));
+    if (r.helperNoHR) hg.push("no-HR");
+    const hgHtml = hg.length ? '<span class="badge b-warn" style="font-size:10px">' + esc(hg.join("; ")) + '</span>' : '<span class="badge b-na">—</span>';
+    const fStr = (r.runAsNode === "ENABLED" ? "ON" : "OFF") + "/" + (r.nodeOpts === "ENABLED" ? "ON" : "OFF") + "/" + (r.asarInt === "ENABLED" ? "ON" : "OFF");
+    return '<tr>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
+      '<td>' + gradeBadge(r.grade) + '</td>' +
+      '<td>' + esc(r.electronVersion) + '</td>' +
+      '<td>' + sigHtml + '</td>' +
+      '<td>' + hrHtml + '</td>' +
+      '<td>' + esc(r.teamId || "—") + '</td>' +
+      '<td>' + injHtml + '</td>' +
+      '<td>' + tccHtml + '</td>' +
+      '<td>' + hgHtml + '</td>' +
+      '<td>' + esc(fStr) + '</td>' +
+      '</tr>';
+  }).join("");
+}
+["all","inj","unsig","hgap"].forEach(mode => {
+  const btn = document.getElementById("cs-" + mode);
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    csMode = mode;
+    ["all","inj","unsig","hgap"].forEach(m => {
+      const x = document.getElementById("cs-" + m);
+      if (x) x.classList.toggle("active", m === mode);
+    });
+    renderCodesignTable();
+  });
+});
+
 renderSummary();
 renderTable();
 renderParityTable();
+renderCodesignTable();
 renderMacTable();
 </script>
 </body>
@@ -682,15 +829,19 @@ def main() -> int:
     mac_audit = json.load(open(args.macos_json_in, "r", encoding="utf-8")) if os.path.isfile(args.macos_json_in) else None
     parity_json = os.path.join(os.path.dirname(args.json_in), "parity_3os_2026-12.json")
     parity_audit = json.load(open(parity_json, "r", encoding="utf-8")) if os.path.isfile(parity_json) else None
+    cs_json = os.path.join(os.path.dirname(args.json_in), "macos_codesign_2026-12.json")
+    cs_audit = json.load(open(cs_json, "r", encoding="utf-8")) if os.path.isfile(cs_json) else None
     build_csv(scorecard.get("results", []), args.csv_out)
-    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit, parity_audit=parity_audit)
+    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit, parity_audit=parity_audit, cs_audit=cs_audit)
     shutil.copy2(args.json_in, os.path.join(args.site_dir, os.path.basename(args.json_in)))
     shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
     if mac_audit is not None:
         shutil.copy2(args.macos_json_in, os.path.join(args.site_dir, os.path.basename(args.macos_json_in)))
     if parity_audit is not None:
         shutil.copy2(parity_json, os.path.join(args.site_dir, os.path.basename(parity_json)))
-    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS, {len((parity_audit or {}).get('results') or [])} 3-OS)")
+    if cs_audit is not None:
+        shutil.copy2(cs_json, os.path.join(args.site_dir, os.path.basename(cs_json)))
+    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS, {len((parity_audit or {}).get('results') or [])} 3-OS, {len((cs_audit or {}).get('results') or [])} codesign)")
     return 0
 
 
