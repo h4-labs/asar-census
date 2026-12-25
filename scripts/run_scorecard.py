@@ -125,10 +125,25 @@ def download_with_sha256(url: str, dst: str) -> str:
     return h.hexdigest()
 
 
+def _valid_sqfs_v4(buf: bytes, off: int, file_size: int) -> bool:
+    import struct
+
+    if off < 4096 or off + 96 > file_size or len(buf) < 96 or buf[:4] != b"hsqs":
+        return False
+    block_size = struct.unpack_from("<I", buf, 12)[0]
+    s_major, s_minor = struct.unpack_from("<HH", buf, 28)
+    bytes_used = struct.unpack_from("<Q", buf, 40)[0]
+    if s_major != 4 or s_minor != 0:
+        return False
+    if block_size < 4096 or block_size > 1048576 or (block_size & (block_size - 1)) != 0:
+        return False
+    return 96 <= bytes_used <= (file_size - off)
+
+
 def find_squashfs_offset(path: str) -> int:
     # Type-2 AppImages append SquashFS ("hsqs") right after the ELF runtime.
     # Parse ELF64 section headers (e_shoff + e_shnum * e_shentsize) when available
-    # so runtimes >4 MiB and false "hsqs" bytes inside ELF text sections are skipped.
+    # and validate the SquashFS v4.0 superblock so false "hsqs" bytes in ELF text are skipped.
     import struct
 
     file_size = os.path.getsize(path)
@@ -140,10 +155,10 @@ def find_squashfs_offset(path: str) -> int:
             elf_end = e_shoff + e_shnum * e_shentsize
             if 4096 <= elf_end < file_size:
                 f.seek(elf_end)
-                magic = f.read(8)
-                if magic[:4] == b"hsqs":
+                sb = f.read(96)
+                if _valid_sqfs_v4(sb, elf_end, file_size):
                     return elf_end
-                if magic[:6] == b"DWARFS":
+                if sb[:6] == b"DWARFS":
                     raise RuntimeError("AppImage uses DwarFS payload (not SquashFS)")
         f.seek(0)
         head = f.read(min(file_size, 32 << 20))
@@ -153,8 +168,8 @@ def find_squashfs_offset(path: str) -> int:
         if idx < 0:
             if b"DWARFS" in head[: min(len(head), 4 << 20)]:
                 raise RuntimeError("AppImage uses DwarFS payload (not SquashFS)")
-            raise RuntimeError("squashfs magic not found in AppImage header")
-        if idx >= 4096:
+            raise RuntimeError("squashfs v4.0 superblock not found in AppImage header")
+        if _valid_sqfs_v4(head[idx : idx + 96], idx, file_size):
             return idx
         idx += 4
 
@@ -193,12 +208,15 @@ def safe_extract(archive_path: str, dst: str) -> None:
     elif low.endswith(".tar.gz"):
         with tarfile.open(archive_path, "r:gz") as tf:
             for member in tf.getmembers():
-                if member.issym() or member.islnk():
+                if not (member.isfile() or member.isdir()):
                     continue
                 target = os.path.abspath(os.path.join(dst, member.name))
                 if not target.startswith(os.path.abspath(dst) + os.sep) and target != os.path.abspath(dst):
                     continue
-                tf.extract(member, dst)
+                try:
+                    tf.extract(member, dst, filter="data")
+                except TypeError:
+                    tf.extract(member, dst)
 
 
 def find_root_dir(extracted: str) -> str:

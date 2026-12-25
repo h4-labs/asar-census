@@ -155,6 +155,7 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 	fs.SetOutput(stderr)
 	format := fs.String("format", "markdown", "Output format: markdown or json")
 	outPath := fs.String("out", "", "Write report to file instead of stdout")
+	failOn := fs.String("fail-on", "none", "Exit 1 if any target has findings at or above: critical, high, medium, low, none")
 	if err := fs.Parse(args); err != nil {
 		return 2
 	}
@@ -175,6 +176,7 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		target := filepath.Join(fs.Arg(0), e.Name())
 		rep, err := audit.ScanTarget(target)
 		if err != nil {
+			fmt.Fprintf(stderr, "asar-census census: skip %s: %v\n", target, err)
 			continue
 		}
 		if (rep.Fuses != nil && (rep.Fuses.Found || rep.Fuses.ElectronVersion != "")) || rep.AsarPath != "" {
@@ -205,6 +207,11 @@ func runCensus(args []string, stdout, stderr io.Writer) int {
 		}
 	} else {
 		_, _ = stdout.Write(out)
+	}
+	for _, r := range reports {
+		if shouldFail(r, *failOn) {
+			return 1
+		}
 	}
 	return 0
 }
