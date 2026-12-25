@@ -15,6 +15,7 @@ import (
 
 	"github.com/h4-labs/asar-census/internal/asar"
 	"github.com/h4-labs/asar-census/internal/fuses"
+	"github.com/h4-labs/asar-census/internal/signing"
 )
 
 // Finding describes a single deterministic Electron fuse or ASAR security issue.
@@ -38,6 +39,7 @@ type AppReport struct {
 	AsarPath      string            `json:"asarPath,omitempty"`
 	AsarHdrSHA256 string            `json:"asarHeaderSha256,omitempty"`
 	Fuses         *fuses.FuseReport `json:"fuses,omitempty"`
+	Signing       *signing.Report   `json:"signing,omitempty"`
 	AsarFiles     int               `json:"asarFiles"`
 	UnpackedFiles int               `json:"unpackedFiles"`
 	Findings      []Finding         `json:"findings"`
@@ -498,6 +500,9 @@ func ScanTarget(target string) (*AppReport, error) {
 		}
 		rep.BinaryPath = target
 		EvaluateFuses(rep, fr)
+		if sr, serr := signing.InspectFile(target); serr == nil {
+			EvaluateSigning(rep, sr)
+		}
 		return rep, nil
 	}
 
@@ -510,6 +515,7 @@ func ScanTarget(target string) (*AppReport, error) {
 	}
 	var asarPaths []string
 	var binCands []candBin
+	var macMainExes []string
 	var plistPaths []string
 	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
 		if werr != nil || d.IsDir() || d.Type()&os.ModeSymlink != 0 {
@@ -524,6 +530,9 @@ func ScanTarget(target string) (*AppReport, error) {
 		if name == "info.plist" && strings.Contains(strings.ToLower(slash), "contents/info.plist") {
 			plistPaths = append(plistPaths, p)
 			return nil
+		}
+		if strings.Contains(slash, "/Contents/MacOS/") && !strings.Contains(slash, "/Contents/Frameworks/") {
+			macMainExes = append(macMainExes, p)
 		}
 		info, ierr := d.Info()
 		if ierr != nil || info.Size() < 1<<20 {
@@ -586,7 +595,97 @@ func ScanTarget(target string) (*AppReport, error) {
 	if rep.Fuses != nil && rep.Fuses.Found && rep.Fuses.ByName["EnableEmbeddedAsarIntegrityValidation"] == fuses.StateEnable {
 		checkMacOSInfoPlistIntegrity(rep, plistPaths)
 	}
+	checkExecutableSigning(rep, macMainExes)
 	return rep, nil
+}
+
+// EvaluateSigning records code-signing report metadata and emits deterministic SIGN-* findings.
+func EvaluateSigning(rep *AppReport, sr signing.Report) {
+	if sr.Format == "unknown" {
+		return
+	}
+	cp := sr
+	rep.Signing = &cp
+	switch sr.Format {
+	case "macho":
+		if !sr.Signed {
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-001",
+				CWE:         "CWE-347",
+				Severity:    "HIGH",
+				Target:      sr.Path,
+				Title:       "macOS Mach-O Executable Is Unsigned",
+				Detail:      "top-level Mach-O executable lacks LC_CODE_SIGNATURE",
+				Remediation: "Sign all bundle executables with a Developer ID certificate and enable Hardened Runtime.",
+			})
+			return
+		}
+		if sr.Adhoc {
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-001",
+				CWE:         "CWE-347",
+				Severity:    "HIGH",
+				Target:      sr.Path,
+				Title:       "macOS Mach-O Executable Uses Ad-Hoc Signature",
+				Detail:      "executable is signed with CS_ADHOC (no Developer ID Team ID binding or notarization)",
+				Remediation: "Sign with a Developer ID Application identity and notarize with Apple.",
+			})
+		}
+		if !sr.HardenedRuntime {
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-002",
+				CWE:         "CWE-693",
+				Severity:    "HIGH",
+				Target:      sr.Path,
+				Title:       "macOS Hardened Runtime Disabled (CS_RUNTIME Off)",
+				Detail:      "Mach-O CodeDirectory flags omit CS_RUNTIME (0x10000)",
+				Remediation: "Re-sign with `codesign --options runtime`.",
+			})
+		}
+		for _, ent := range sr.InjectionEntitlements {
+			sev := "HIGH"
+			if ent == "com.apple.security.get-task-allow" || ent == "com.apple.security.cs.debugger" {
+				sev = "CRITICAL"
+			}
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-003",
+				CWE:         "CWE-250",
+				Severity:    sev,
+				Target:      sr.Path,
+				Title:       "macOS Code-Injection Entitlement Enabled (" + ent + ")",
+				Detail:      "main Mach-O executable declares " + ent + "=true, widening dylib/runtime/TCC injection exposure",
+				Remediation: "Remove unnecessary code-signing exception entitlements before shipping production builds.",
+			})
+		}
+	case "pe":
+		if !sr.Signed {
+			rep.add(Finding{
+				RuleID:      "SIGN-WIN-001",
+				CWE:         "CWE-347",
+				Severity:    "HIGH",
+				Target:      sr.Path,
+				Title:       "Windows PE Executable Lacks Authenticode Signature",
+				Detail:      "PE IMAGE_DIRECTORY_ENTRY_SECURITY contains no WIN_CERT_TYPE_PKCS_SIGNED_DATA signature",
+				Remediation: "Authenticode-sign the installed main Electron executable (not only the outer installer) with SHA-256 and RFC 3161 timestamping.",
+			})
+		}
+	}
+}
+
+func checkExecutableSigning(rep *AppReport, macMainExes []string) {
+	// Prefer top-level .app/Contents/MacOS/<exe> (outside Contents/Frameworks/) over Electron Framework dylib.
+	sort.Strings(macMainExes)
+	for _, p := range macMainExes {
+		if sr, err := signing.InspectFile(p); err == nil && sr.Format == "macho" {
+			EvaluateSigning(rep, sr)
+			return
+		}
+	}
+	if rep.BinaryPath != "" && strings.HasSuffix(strings.ToLower(rep.BinaryPath), ".exe") {
+		if sr, err := signing.InspectFile(rep.BinaryPath); err == nil && sr.Format == "pe" {
+			EvaluateSigning(rep, sr)
+		}
+	}
 }
 
 var reHex64 = regexp.MustCompile(`(?i)\b([0-9a-f]{64})\b`)
