@@ -21,6 +21,7 @@ jobs:
           cache: false
       - run: go vet ./...
       - run: go test -race -cover -count=1 ./...
+      - run: python3 scripts/verify_datasets.py
       - run: CGO_ENABLED=0 go build -trimpath -o asar-census ./cmd/asar-census
 
   windows-build:

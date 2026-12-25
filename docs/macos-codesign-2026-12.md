@@ -24,6 +24,7 @@ Generated `2026-12-25T03:20:23Z` from official GitHub Release macOS `.zip` archi
 - Ad-hoc or unsigned GitHub Release builds lack Developer ID Team ID binding and are typically not notarized by Apple Gatekeeper.
 - Notably, `ytmdesktop/ytmdesktop v2.1.0` earns grade `A+` on Electron Fuse v1 yet ships completely unsigned (no `LC_CODE_SIGNATURE`).
 - Among the 6 signed apps whose main binary omits `disable-library-validation` (or holds only `allow-dyld-environment-variables`) while helpers add it: `AFFiNE`, `Trilium`, and `electron/fiddle` restrict `disable-library-validation` to `Helper (Plugin).app`, whereas `joplin`, `caprine`, and `Vesktop` grant it to all 4 helper bundles (`GPU`, `Plugin`, `Renderer`, and base `Helper`).
+- Go CLI cross-check (`SIGN-MAC-004`): re-downloaded SHA-256-matched archives offline on Linux and ran `asar-census scan --format json` (zero execution); `bitwarden/clients desktop-v2026.11.2` returned `0` `SIGN-*` findings (`LTZ2PFU5D6`), while `toeverything/AFFiNE v0.27.4` raised `SIGN-MAC-004` (`HIGH`) specifically on `AFFiNE Helper (Plugin)` for adding `com.apple.security.cs.disable-library-validation`.
 - Raw JSON (`docs/macos_codesign_2026-12.json`) records every archive's SHA-256, Team ID (if present), slice architectures, main binary flags, and Helper `.app` summaries.
 
 ## Per-App Matrix
