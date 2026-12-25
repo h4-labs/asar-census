@@ -77,7 +77,7 @@ def discover_asset(repo: str) -> dict | None:
         name = a.get("name") or ""
         low = name.lower()
         size = int(a.get("size") or 0)
-        if size < 35_000_000 or size > 320_000_000:
+        if size < 35_000_000 or size > 420_000_000:
             continue
         is_arc = low.endswith(".tar.gz") or low.endswith(".zip")
         is_deb = has_dpkg_deb and low.endswith(".deb")
