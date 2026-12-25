@@ -120,7 +120,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
             w.writerow(row)
 
 
-def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None) -> None:
+def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None, parity_audit: dict | None = None) -> None:
     # Strip raw ASAR-* heuristic counts from the public visual matrix (raw JSON link preserves them).
     slim_rows = []
     for r in scorecard.get("results", []):
@@ -160,12 +160,30 @@ def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None) ->
             "hashMatch": r.get("plistHashMatchesAsar"),
             "linuxDiff": r.get("linuxFuseDiff", ""),
         })
+    parity_rows = []
+    for r in (parity_audit or {}).get("results") or []:
+        L, M, W = r.get("linux") or {}, r.get("macos") or {}, r.get("windows") or {}
+        lf, mf, wf = L.get("fuses") or {}, M.get("fuses") or {}, W.get("fuses") or {}
+        parity_rows.append({
+            "repo": r.get("repo", ""),
+            "sameTag": bool(r.get("sameTagAcrossAll3")),
+            "lTag": L.get("tag", ""), "mTag": M.get("tag", ""), "wTag": W.get("tag", ""),
+            "lGrade": L.get("grade", "?"), "mGrade": M.get("grade", "?"), "wGrade": W.get("grade", "?"),
+            "lVer": L.get("electronVersion", ""), "mVer": M.get("electronVersion", ""), "wVer": W.get("electronVersion", ""),
+            "asarInt": [lf.get("EnableEmbeddedAsarIntegrityValidation", "N/A"), mf.get("EnableEmbeddedAsarIntegrityValidation", "N/A"), wf.get("EnableEmbeddedAsarIntegrityValidation", "N/A")],
+            "onlyAsar": [lf.get("OnlyLoadAppFromAsar", "N/A"), mf.get("OnlyLoadAppFromAsar", "N/A"), wf.get("OnlyLoadAppFromAsar", "N/A")],
+            "runAsNode": [lf.get("RunAsNode", "N/A"), mf.get("RunAsNode", "N/A"), wf.get("RunAsNode", "N/A")],
+            "nodeOpts": [lf.get("EnableNodeOptionsEnvironmentVariable", "N/A"), mf.get("EnableNodeOptionsEnvironmentVariable", "N/A"), wf.get("EnableNodeOptionsEnvironmentVariable", "N/A")],
+            "divs": list(r.get("divergentFuses") or []),
+        })
     embedded = json.dumps({
         "generatedAt": scorecard.get("generatedAt", ""),
         "appsAudited": len(slim_rows),
         "rows": slim_rows,
         "macGeneratedAt": (mac_audit or {}).get("generatedAt", ""),
         "macRows": mac_rows,
+        "parityGeneratedAt": (parity_audit or {}).get("generatedAt", ""),
+        "parityRows": parity_rows,
     }).replace("</", "<\\/")
 
     html = """<!doctype html>
@@ -295,6 +313,37 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <tbody id="tbody"></tbody>
 </table>
 </div>
+
+<section id="parity-3os" style="margin-top:28px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:10px">
+    <div>
+      <h2 style="font-size:17px;margin:0 0 4px">3-OS Fuse v1 Parity Audit (Linux &times; macOS &times; Windows)</h2>
+      <p class="sub" id="parity-meta">Comparing official Linux, macOS, and Windows releases offline (zero binaries executed).</p>
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="chip active" id="p-all" type="button">All (0)</button>
+      <button class="chip" id="p-div" type="button">Divergent Only (0)</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Release</th>
+          <th>Grades (L/M/W)</th>
+          <th>AsarInt (L/M/W)</th>
+          <th>OnlyAsar (L/M/W)</th>
+          <th>RunAsNode (L/M/W)</th>
+          <th>NODE_OPTS (L/M/W)</th>
+          <th>Divergent Fuses</th>
+        </tr>
+      </thead>
+      <tbody id="parity-tbody"></tbody>
+    </table>
+  </div>
+  <p class="sub" style="margin-top:8px">Note: Electron enforces <code>EnableEmbeddedAsarIntegrityValidation</code> on macOS and Windows only (not Linux). Disabling it only on Linux while keeping <code>OnlyLoadAppFromAsar=ENABLED</code> on all three OSes matches platform support; leaving it off on Windows or leaving <code>OnlyLoadAppFromAsar</code> off on Linux is an enforcement gap.</p>
+</section>
 
 <section id="macos-integrity" style="margin-top:28px">
   <h2 style="font-size:17px;margin:0 0 6px">macOS <code>Info.plist</code> <code>ElectronAsarIntegrity</code> Audit</h2>
@@ -550,8 +599,66 @@ function renderMacTable(){
   }).join("");
 }
 
+let parityOnlyDiv = false;
+function triCell(arr){
+  const abbr = v => v === "ENABLED" ? "ON" : (v === "DISABLED" ? "OFF" : "N/A");
+  const txt = arr.map(abbr).join(" / ");
+  const uniq = new Set(arr.filter(v => v === "ENABLED" || v === "DISABLED"));
+  if (uniq.size > 1) return '<span class="badge b-warn">' + esc(txt) + '</span>';
+  return esc(txt);
+}
+function renderParityTable(){
+  const prows = (DATA.parityRows || []).slice().sort((a, b) => {
+    const ad = a.divs.length ? 0 : 1, bd = b.divs.length ? 0 : 1;
+    if (ad !== bd) return ad - bd;
+    return a.repo.localeCompare(b.repo);
+  });
+  const sec = document.getElementById("parity-3os");
+  if (!prows.length) {
+    if (sec) sec.style.display = "none";
+    return;
+  }
+  const divCount = prows.filter(r => r.divs.length > 0).length;
+  const sameTag = prows.filter(r => r.sameTag).length;
+  document.getElementById("parity-meta").textContent =
+    "Generated " + DATA.parityGeneratedAt + " · " + prows.length + " apps across 3 OSes · " +
+    sameTag + "/" + prows.length + " same tag · " + (prows.length - divCount) + "/" + prows.length +
+    " identical (" + divCount + " divergent)";
+  const pAll = document.getElementById("p-all");
+  const pDiv = document.getElementById("p-div");
+  if (pAll) pAll.textContent = "All (" + prows.length + ")";
+  if (pDiv) pDiv.textContent = "Divergent Only (" + divCount + ")";
+  const shown = parityOnlyDiv ? prows.filter(r => r.divs.length > 0) : prows;
+  document.getElementById("parity-tbody").innerHTML = shown.map(r => {
+    const url = "https://github.com/" + encodeURI(r.repo);
+    const rel = r.sameTag ? esc(r.lTag) : esc(r.lTag + " / " + r.mTag);
+    const gStr = esc(r.lGrade + " / " + r.mGrade + " / " + r.wGrade);
+    const shortDiv = d => d === "EnableEmbeddedAsarIntegrityValidation" ? "AsarInt" : (d === "OnlyLoadAppFromAsar" ? "OnlyAsar" : d);
+    const divHtml = r.divs.length
+      ? r.divs.map(d => '<span class="badge b-warn" style="margin-right:3px;font-size:10px" title="' + esc(d) + '">' + esc(shortDiv(d)) + '</span>').join("")
+      : '<span class="badge b-na">—</span>';
+    return '<tr>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
+      '<td>' + rel + '</td>' +
+      '<td>' + gStr + '</td>' +
+      '<td>' + triCell(r.asarInt) + '</td>' +
+      '<td>' + triCell(r.onlyAsar) + '</td>' +
+      '<td>' + triCell(r.runAsNode) + '</td>' +
+      '<td>' + triCell(r.nodeOpts) + '</td>' +
+      '<td>' + divHtml + '</td>' +
+      '</tr>';
+  }).join("");
+}
+const pAllBtn = document.getElementById("p-all");
+const pDivBtn = document.getElementById("p-div");
+if (pAllBtn && pDivBtn) {
+  pAllBtn.addEventListener("click", () => { parityOnlyDiv = false; pAllBtn.classList.add("active"); pDivBtn.classList.remove("active"); renderParityTable(); });
+  pDivBtn.addEventListener("click", () => { parityOnlyDiv = true; pDivBtn.classList.add("active"); pAllBtn.classList.remove("active"); renderParityTable(); });
+}
+
 renderSummary();
 renderTable();
+renderParityTable();
 renderMacTable();
 </script>
 </body>
@@ -573,16 +680,17 @@ def main() -> int:
 
     scorecard = json.load(open(args.json_in, "r", encoding="utf-8"))
     mac_audit = json.load(open(args.macos_json_in, "r", encoding="utf-8")) if os.path.isfile(args.macos_json_in) else None
+    parity_json = os.path.join(os.path.dirname(args.json_in), "parity_3os_2026-12.json")
+    parity_audit = json.load(open(parity_json, "r", encoding="utf-8")) if os.path.isfile(parity_json) else None
     build_csv(scorecard.get("results", []), args.csv_out)
-    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit)
+    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit, parity_audit=parity_audit)
     shutil.copy2(args.json_in, os.path.join(args.site_dir, os.path.basename(args.json_in)))
     shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
     if mac_audit is not None:
         shutil.copy2(args.macos_json_in, os.path.join(args.site_dir, os.path.basename(args.macos_json_in)))
-    parity_json = os.path.join(os.path.dirname(args.json_in), "parity_3os_2026-12.json")
-    if os.path.isfile(parity_json):
+    if parity_audit is not None:
         shutil.copy2(parity_json, os.path.join(args.site_dir, os.path.basename(parity_json)))
-    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS)")
+    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS, {len((parity_audit or {}).get('results') or [])} 3-OS)")
     return 0
 
 
