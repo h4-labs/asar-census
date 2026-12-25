@@ -321,6 +321,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <button class="cohort" data-cohort="patched">Patched Electron Only (&ge; 39.8.8 / 40.9.0 / 41.2.1)</button>
 </section>
 
+<section id="combined-pass" style="display:none;background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:12.5px;line-height:1.5"></section>
+
 <section class="kpis" id="kpis"></section>
 <section class="bars" id="bars"></section>
 
@@ -918,7 +920,43 @@ function renderWinTable(){
   });
 });
 
+function renderCombinedPass(){
+  const box = document.getElementById("combined-pass");
+  const prows = DATA.parityRows || [];
+  const crows = DATA.csRows || [];
+  const wrows = DATA.winRows || [];
+  const mrows = DATA.macRows || [];
+  if (!box || !prows.length || !crows.length || !wrows.length || !mrows.length) return;
+  const byRepo = arr => Object.fromEntries(arr.map(r => [r.repo, r]));
+  const csBy = byRepo(crows), winBy = byRepo(wrows), macBy = byRepo(mrows);
+  const passed = [], nearMiss = [];
+  for (const p of prows) {
+    const c = csBy[p.repo], w = winBy[p.repo], m = macBy[p.repo];
+    if (!c || !w || !m) continue;
+    const fails = [];
+    if (!(p.mGrade === "A+" || p.mGrade === "A") || !(p.wGrade === "A+" || p.wGrade === "A")) fails.push("mac/win fuses");
+    if (p.runAsNode[0] !== "DISABLED" || p.onlyAsar[0] !== "ENABLED") fails.push("linux fuses");
+    if (m.cve) fails.push("macOS CVE-2026-70597");
+    if (m.asarInt === "ENABLED" && m.hashMatch !== true) fails.push("Info.plist hash");
+    if (!c.signedAll || c.adhoc || !c.hr) fails.push("macOS DevID/HR");
+    if (c.inj.length > 0) fails.push("main inj ents");
+    if (c.helperExtra.length > 0 || c.helperNoHR) fails.push("helper ents/HR");
+    if (!w.appSigned || !w.ts || w.dig === "sha1") fails.push("Win Authenticode");
+    if (fails.length === 0) passed.push(p.repo);
+    else if (fails.length === 1) nearMiss.push(p.repo + " (" + fails[0] + ")");
+  }
+  const pct = (100 * passed.length / prows.length).toFixed(1);
+  box.style.display = "block";
+  box.innerHTML =
+    "<strong>Combined 3-OS Pass Rate (" + prows.length + "-app intersection): " +
+    passed.length + " / " + prows.length + " (" + pct + "%)</strong> &mdash; " +
+    (passed.length ? "<code>" + esc(passed.join(", ")) + "</code>. " : "") +
+    "Requires A+/A fuses on macOS &amp; Windows (plus Linux RunAsNode=OFF &amp; OnlyLoadAppFromAsar=ON), patched Electron, matching macOS Info.plist hash, Developer ID + Hardened Runtime with zero main/helper injection entitlements, and timestamped non-SHA-1-only Windows Authenticode on the installed main <code>.exe</code>." +
+    (nearMiss.length ? " Single-gap near-misses: " + nearMiss.map(x => "<code>" + esc(x) + "</code>").join(", ") + "." : "");
+}
+
 renderSummary();
+renderCombinedPass();
 renderTable();
 renderParityTable();
 renderCodesignTable();
