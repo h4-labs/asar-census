@@ -196,7 +196,7 @@ def parse_macho_slice(buf: bytes, slice_off: int, slice_size: int) -> dict | Non
             _, _, sig_off, sig_size = struct.unpack_from("<IIII", buf, cmd_off)
             break
         cmd_off += cmdsize
-    if sig_off == 0 or sig_size == 0 or slice_off + sig_off + sig_size > len(buf):
+    if sig_off == 0 or sig_size == 0 or sig_off > slice_size or sig_size > slice_size - sig_off or slice_off + sig_off + sig_size > len(buf):
         return {"arch": arch, "signed": False, "error": "no LC_CODE_SIGNATURE"}
     res = parse_superblob(buf[slice_off + sig_off : slice_off + sig_off + sig_size])
     res["arch"] = arch

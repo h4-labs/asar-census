@@ -173,6 +173,7 @@ def main() -> int:
         f"- **Only {len(hard_cookie)} of {n} ({pct(len(hard_cookie), n)})** also enabled `EnableCookieEncryption`: {', '.join(f'`{x}`' for x in hard_cookie)}.",
         f"- **{len(mac_pre)} macOS release builds** ship Electron versions prior to the `CVE-2026-70597` patches: {mac_pre_str}.",
         "- **`ASAR-*` static regex counts stay in raw JSON only** (not ranked here) because minified bundles require manual review.",
+        "- **Canonical project note:** `Fabio286/antares` redirects to `antares-sql/antares` (`133` audited builds / `132` canonical projects); `siddharthvaddem/openscreen` is archived (`v1.5.0`) with active continuation at `getopenscreen/openscreen` (`v2.5.0`).",
         "- **Build-time fuses are public release metadata**, not private exploits. No unsolicited public issues were auto-filed.",
         "",
     ])
