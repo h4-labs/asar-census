@@ -242,8 +242,9 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <div class="links">
     <a href="electron_scorecard_2026-12-23.json">Raw JSON</a>
     <a href="electron_scorecard_2026-12-23.csv">CSV</a>
-    <a href="macos_integrity_2026-12.json">macOS Integrity JSON</a>
+    <a href="macos_integrity_2026-12.json">macOS JSON</a>
     <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-integrity-2026-12.md">macOS Audit</a>
+    <a href="https://github.com/h4-labs/asar-census/blob/main/docs/parity-3os-2026-12.md">3-OS Parity</a>
     <a href="https://github.com/h4-labs/asar-census">GitHub</a>
   </div>
 </header>
@@ -578,6 +579,9 @@ def main() -> int:
     shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
     if mac_audit is not None:
         shutil.copy2(args.macos_json_in, os.path.join(args.site_dir, os.path.basename(args.macos_json_in)))
+    parity_json = os.path.join(os.path.dirname(args.json_in), "parity_3os_2026-12.json")
+    if os.path.isfile(parity_json):
+        shutil.copy2(parity_json, os.path.join(args.site_dir, os.path.basename(parity_json)))
     print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS)")
     return 0
 
