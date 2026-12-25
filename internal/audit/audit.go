@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -307,8 +308,10 @@ func isPlaceholderOrLowEntropy(s string) bool {
 		}
 	}
 	body := s
-	if idx := strings.LastIndexAny(s, "-_."); idx >= 0 && idx+1 < len(s) {
-		body = s[idx+1:]
+	if len(s) > 20 && !strings.HasPrefix(s, "sk-") && !strings.HasPrefix(s, "gh") {
+		if idx := strings.IndexAny(s, "_."); idx >= 0 && idx+1 < len(s) && len(s[idx+1:]) >= 12 {
+			body = s[idx+1:]
+		}
 	}
 	if len(body) < 12 {
 		return true
@@ -449,7 +452,7 @@ func ScanTarget(target string) (*AppReport, error) {
 	var binCands []candBin
 	var plistPaths []string
 	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
-		if werr != nil || d.IsDir() {
+		if werr != nil || d.IsDir() || d.Type()&os.ModeSymlink != 0 {
 			return nil
 		}
 		name := strings.ToLower(d.Name())
@@ -458,7 +461,7 @@ func ScanTarget(target string) (*AppReport, error) {
 			asarPaths = append(asarPaths, p)
 			return nil
 		}
-		if name == "info.plist" && strings.Contains(slash, "Contents/Info.plist") {
+		if name == "info.plist" && strings.Contains(strings.ToLower(slash), "contents/info.plist") {
 			plistPaths = append(plistPaths, p)
 			return nil
 		}
@@ -485,13 +488,12 @@ func ScanTarget(target string) (*AppReport, error) {
 		return nil
 	})
 	// Check largest candidate binaries first (the Electron runtime / Electron Framework is typically >80 MiB).
-	for i := 0; i < len(binCands); i++ {
-		for j := i + 1; j < len(binCands); j++ {
-			if binCands[j].size > binCands[i].size {
-				binCands[i], binCands[j] = binCands[j], binCands[i]
-			}
+	sort.Slice(binCands, func(i, j int) bool {
+		if binCands[i].size != binCands[j].size {
+			return binCands[i].size > binCands[j].size
 		}
-	}
+		return binCands[i].path < binCands[j].path
+	})
 	var bestFuse *fuses.FuseReport
 	var bestBin string
 	for _, bc := range binCands {
@@ -533,9 +535,23 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 	if len(plistPaths) == 0 {
 		return
 	}
+	// Prefer the top-level bundle .app/Contents/Info.plist over nested Helper.app plists inside Contents/Frameworks/.
+	sort.Slice(plistPaths, func(i, j int) bool {
+		pi := strings.ToLower(strings.ReplaceAll(plistPaths[i], "\\", "/"))
+		pj := strings.ToLower(strings.ReplaceAll(plistPaths[j], "\\", "/"))
+		fi := strings.Contains(pi, "/contents/frameworks/")
+		fj := strings.Contains(pj, "/contents/frameworks/")
+		if fi != fj {
+			return !fi
+		}
+		if len(pi) != len(pj) {
+			return len(pi) < len(pj)
+		}
+		return pi < pj
+	})
 	p := plistPaths[0]
-	st, err := os.Stat(p)
-	if err != nil || st.Size() > 1<<20 {
+	st, err := os.Lstat(p)
+	if err != nil || st.Mode()&os.ModeSymlink != 0 || st.Size() > 1<<20 {
 		return
 	}
 	b, err := os.ReadFile(p)

@@ -11,6 +11,7 @@ import (
 	"math"
 	"os"
 	"path"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -104,9 +105,21 @@ func parseReader(name string, r io.ReaderAt, mem []byte) (*Archive, error) {
 	}
 	sizePickleLen := binary.LittleEndian.Uint32(pre[0:4])
 	hdrObjSize := binary.LittleEndian.Uint32(pre[4:8])
+	hdrSize := binary.LittleEndian.Uint32(pre[8:12])
 	hdrJSONLen := binary.LittleEndian.Uint32(pre[12:16])
-	if sizePickleLen != 4 || hdrObjSize < 8 || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes || uint64(hdrObjSize) > uint64(MaxHeaderBytes)+64 || uint64(hdrObjSize) < 8+uint64(hdrJSONLen) {
-		return nil, fmt.Errorf("asar: invalid or oversized header (pickle=%d obj=%d json=%d)", sizePickleLen, hdrObjSize, hdrJSONLen)
+	if sizePickleLen != 4 || hdrObjSize < 8 || hdrSize < 4 || hdrSize > hdrObjSize || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes || uint64(hdrObjSize) > uint64(MaxHeaderBytes)+64 || uint64(hdrObjSize) < 8+uint64(hdrJSONLen) {
+		return nil, fmt.Errorf("asar: invalid or oversized header (pickle=%d obj=%d hdr=%d json=%d)", sizePickleLen, hdrObjSize, hdrSize, hdrJSONLen)
+	}
+	var totalSize int64 = -1
+	if mem != nil {
+		totalSize = int64(len(mem))
+	} else if f, ok := r.(*os.File); ok {
+		if st, err := f.Stat(); err == nil {
+			totalSize = st.Size()
+		}
+	}
+	if totalSize >= 0 && 16+int64(hdrJSONLen) > totalSize {
+		return nil, fmt.Errorf("asar: truncated header JSON (need %d bytes, have %d)", 16+int64(hdrJSONLen), totalSize)
 	}
 	jsonBuf := make([]byte, hdrJSONLen)
 	if _, err := r.ReadAt(jsonBuf, 16); err != nil {
@@ -135,7 +148,13 @@ func walkHeader(prefix string, node *HeaderNode, out *[]FileEntry, unpacked *int
 	if node == nil || len(node.Files) == 0 || depth > maxHeaderDepth || len(*out) >= maxHeaderCounts {
 		return
 	}
-	for name, child := range node.Files {
+	names := make([]string, 0, len(node.Files))
+	for name := range node.Files {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		child := node.Files[name]
 		if len(*out) >= maxHeaderCounts {
 			return
 		}
@@ -148,6 +167,9 @@ func walkHeader(prefix string, node *HeaderNode, out *[]FileEntry, unpacked *int
 		}
 		if child.Files != nil {
 			walkHeader(full, child, out, unpacked, depth+1)
+			continue
+		}
+		if child.Link != "" || child.Size < 0 {
 			continue
 		}
 		var off int64

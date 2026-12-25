@@ -73,7 +73,7 @@ asar-census census /path/to/Applications
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: h4-labs/asar-census@v0.2.4
+- uses: h4-labs/asar-census@v0.3.0
   with:
     path: "./dist/MyApp"
     format: sarif
@@ -86,7 +86,7 @@ asar-census census /path/to/Applications
 
 ## Real-World Research
 
-- [Interactive Electron Fuse Scorecard Explorer](https://h4-labs.github.io/asar-census/) · [Markdown Report (**67 Apps**)](docs/electron-scorecard-2026-12.md) · [CSV](docs/electron_scorecard_2026-12-23.csv) · [Raw JSON (SHA-256)](docs/electron_scorecard_2026-12-23.json) — reproducible offline audit (`scripts/run_scorecard.py` supporting `.tar.gz`/`.zip`/`.deb`/Type-2 `.AppImage`, SHA-256 deduplicated, zero downloaded binaries executed). Cross-checked **`9/9`** Fuse v1 slots against official `@electron/fuses` (`0` diffs on Linux ELF `Trilium` and Windows PE `WebCord`). Across **67/67 (100%)** decoded apps: **`47/67` (`70.1%`) keep `RunAsNode` enabled**, **`45/67` (`67.2%`) keep `NODE_OPTIONS` enabled**, **`44/67` (`65.7%`) keep `--inspect` enabled**, only **`8/67` (`11.9%`) enable `EnableEmbeddedAsarIntegrityValidation`**, only **`6/67` (`9.0%`)** are fully hardened (**`4/67`, `6.0%`** with cookie encryption too), and **`8/67` macOS builds** precede `CVE-2026-70597` fixes. Even restricted to **patched Electron only (`>= 39.8.8 / 40.9.0 / 41.2.1`, `n=46`)**, `58.7%` keep `RunAsNode` on, `63.0%` keep `NODE_OPTIONS` on, and only `6/46` (`13.0%`) are hardened. Grade distribution: `A+`: 4 · `A`: 2 · `B`: 6 · `C`: 5 · `D`: 3 · `F`: 47.
+- [Interactive Electron Fuse Scorecard Explorer](https://h4-labs.github.io/asar-census/) · [Markdown Report (**110 Apps**)](docs/electron-scorecard-2026-12.md) · [CSV](docs/electron_scorecard_2026-12-23.csv) · [Raw JSON (SHA-256)](docs/electron_scorecard_2026-12-23.json) — reproducible offline audit (`scripts/run_scorecard.py` supporting `.tar.gz`/`.zip`/`.deb`/Type-2 `.AppImage`, SHA-256 deduplicated, zero downloaded binaries executed; `85` Linux, `18` macOS, `7` Windows). Cross-checked **`9/9`** Fuse v1 slots against official `@electron/fuses` (`0` diffs on Linux ELF `Trilium` and Windows PE `WebCord`). Across **110/110** decoded apps (denominators reflect apps exposing each slot; older Electron 12–27 builds mark newer slots `N/A`): **`81/110` (`73.6%`) keep `RunAsNode` enabled**, **`77/105` (`73.3%`) keep `NODE_OPTIONS` enabled**, **`77/105` (`73.3%`) keep `--inspect` enabled**, **`15/105` (`14.3%`) enable `EnableEmbeddedAsarIntegrityValidation`**, **`22/105` (`21.0%`) enable `OnlyLoadAppFromAsar`**, **`83/92` (`90.2%`) keep `GrantFileProtocolExtraPrivileges` enabled**, **`12/110` (`10.9%`)** are fully hardened (**`8/110`, `7.3%`** with cookie encryption too), and **`9/18` (`50.0%`) macOS builds** precede `CVE-2026-70597` fixes. Even restricted to **patched Electron only (`>= 39.8.8 / 40.9.0 / 41.2.1`, `n=73`)**, `46/73` (`63.0%`) keep `RunAsNode` on and only `11/73` (`15.1%`) are hardened. Grade distribution (macOS-only `CVE-2026-70597` cap): `A+`: 8 · `A`: 4 · `B`: 6 · `C`: 8 · `D`: 3 · `F`: 81.
 
 ## Limitations
 

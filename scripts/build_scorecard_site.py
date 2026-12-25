@@ -58,10 +58,10 @@ def is_fully_hardened(fuses: dict[str, str]) -> bool:
     )
 
 
-def fuse_grade(fuses: dict[str, str], ver: str) -> str:
+def fuse_grade(fuses: dict[str, str], ver: str, platform: str = "") -> str:
     if not fuses:
         return "?"
-    if precedes_cve_2026_70597(ver):
+    if platform == "macos" and precedes_cve_2026_70597(ver):
         return "F"
     exec_off = (
         fuses.get("RunAsNode") == "DISABLED"
@@ -108,7 +108,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
                 "sizeMB": r.get("sizeMB", ""),
                 "sha256": r.get("sha256", ""),
                 "electronVersion": ver,
-                "grade": fuse_grade(fuses, ver),
+                "grade": fuse_grade(fuses, ver, r.get("platform", "")),
                 "fuseWireFound": int(bool(r.get("fuseWireFound"))),
                 "fullyHardened": int(is_fully_hardened(fuses)),
                 "precedesCVE202670597": int(precedes_cve_2026_70597(ver)),
@@ -135,7 +135,7 @@ def build_html(scorecard: dict, out_html: str) -> None:
             "sizeMB": r.get("sizeMB", 0),
             "sha256": r.get("sha256", ""),
             "electronVersion": ver,
-            "grade": fuse_grade(fuses, ver),
+            "grade": fuse_grade(fuses, ver, r.get("platform", "")),
             "fuses": {k: fuses.get(k, "N/A") for k in FUSE_KEYS},
             "hardened": is_fully_hardened(fuses),
             "cvePre": precedes_cve_2026_70597(ver),
@@ -315,14 +315,22 @@ function renderSummary(){
   const pool = cohortRows();
   const n = pool.length || 1;
   const count = fn => pool.filter(fn).length;
+  const appCount = k => pool.filter(r => r.fuses[k] === "ENABLED" || r.fuses[k] === "DISABLED").length;
   const hardened = count(r => r.hardened);
   const runAs = count(r => r.fuses.RunAsNode === "ENABLED");
+  const runAsApp = appCount("RunAsNode") || 1;
   const nodeOpts = count(r => r.fuses.EnableNodeOptionsEnvironmentVariable === "ENABLED");
+  const nodeOptsApp = appCount("EnableNodeOptionsEnvironmentVariable") || 1;
   const inspect = count(r => r.fuses.EnableNodeCliInspectArguments === "ENABLED");
+  const inspectApp = appCount("EnableNodeCliInspectArguments") || 1;
   const asarInt = count(r => r.fuses.EnableEmbeddedAsarIntegrityValidation === "ENABLED");
+  const asarIntApp = appCount("EnableEmbeddedAsarIntegrityValidation") || 1;
   const onlyAsar = count(r => r.fuses.OnlyLoadAppFromAsar === "ENABLED");
+  const onlyAsarApp = appCount("OnlyLoadAppFromAsar") || 1;
   const cookie = count(r => r.fuses.EnableCookieEncryption === "ENABLED");
+  const cookieApp = appCount("EnableCookieEncryption") || 1;
   const cveMac = count(r => r.cveMac);
+  const macTotal = count(r => r.platform === "macos");
 
   const cLabel = activeCohort === "2026" ? "2026 releases" : (activeCohort === "patched" ? "patched Electron builds" : "all audited releases");
   document.getElementById("meta-line").textContent =
@@ -340,25 +348,25 @@ function renderSummary(){
 
   document.getElementById("kpis").innerHTML = [
     ["good", hardened + " / " + pool.length, "Fully hardened (" + (100*hardened/n).toFixed(1) + "%)"],
-    ["bad", runAs + " / " + pool.length, "RunAsNode ENABLED (" + (100*runAs/n).toFixed(1) + "%)"],
-    ["bad", nodeOpts + " / " + pool.length, "NODE_OPTIONS ENABLED (" + (100*nodeOpts/n).toFixed(1) + "%)"],
-    ["warn", asarInt + " / " + pool.length, "ASAR Integrity ENABLED (" + (100*asarInt/n).toFixed(1) + "%)"],
-    ["bad", cveMac + " / " + pool.length, "macOS < CVE-2026-70597 fix"],
+    ["bad", runAs + " / " + runAsApp, "RunAsNode ON (" + (100*runAs/runAsApp).toFixed(1) + "% of applicable)"],
+    ["bad", nodeOpts + " / " + nodeOptsApp, "NODE_OPTIONS ON (" + (100*nodeOpts/nodeOptsApp).toFixed(1) + "% of applicable)"],
+    ["warn", asarInt + " / " + asarIntApp, "ASAR Integrity ON (" + (100*asarInt/asarIntApp).toFixed(1) + "% of applicable)"],
+    ["bad", cveMac + " / " + macTotal, "macOS < CVE-2026-70597 fix"],
   ].map(([cls, val, lbl]) =>
     '<div class="kpi ' + cls + '"><div class="val">' + esc(val) + '</div><div class="lbl">' + esc(lbl) + '</div></div>'
   ).join("");
 
   const bars = [
-    ["RunAsNode ENABLED (risk)", runAs, "var(--bad)"],
-    ["NODE_OPTIONS ENABLED (risk)", nodeOpts, "var(--bad)"],
-    ["--inspect ENABLED (risk)", inspect, "var(--bad)"],
-    ["OnlyLoadAppFromAsar ENABLED", onlyAsar, "var(--good)"],
-    ["ASAR Integrity ENABLED", asarInt, "var(--good)"],
-    ["EnableCookieEncryption ENABLED", cookie, "var(--good)"],
+    ["RunAsNode ENABLED (risk)", runAs, runAsApp, "var(--bad)"],
+    ["NODE_OPTIONS ENABLED (risk)", nodeOpts, nodeOptsApp, "var(--bad)"],
+    ["--inspect ENABLED (risk)", inspect, inspectApp, "var(--bad)"],
+    ["OnlyLoadAppFromAsar ENABLED", onlyAsar, onlyAsarApp, "var(--good)"],
+    ["ASAR Integrity ENABLED", asarInt, asarIntApp, "var(--good)"],
+    ["EnableCookieEncryption ENABLED", cookie, cookieApp, "var(--good)"],
   ];
-  document.getElementById("bars").innerHTML = bars.map(([lbl, c, col]) => {
-    const pct = (100 * c / n).toFixed(1);
-    return '<div class="bar-row"><div class="bar-head"><span>' + esc(lbl) + '</span><span>' + c + '/' + pool.length + ' (' + pct + '%)</span></div>' +
+  document.getElementById("bars").innerHTML = bars.map(([lbl, c, denom, col]) => {
+    const pct = (100 * c / denom).toFixed(1);
+    return '<div class="bar-row"><div class="bar-head"><span>' + esc(lbl) + '</span><span>' + c + '/' + denom + ' (' + pct + '%)</span></div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + col + '"></div></div></div>';
   }).join("");
 }
