@@ -134,7 +134,9 @@ def parse_superblob(sig: bytes) -> dict:
             if cd:
                 code_dirs.append(cd)
         elif slot_type == CSSLOT_ENTITLEMENTS and bmagic == CSMAGIC_EMBEDDED_ENTITLEMENTS:
-            xml_bytes = blob[8:]
+            xml_bytes = blob[8:].rstrip(b"\x00").lstrip()
+            if xml_bytes and not xml_bytes.startswith(b"<?xml") and (xml_bytes.startswith(b"<!DOCTYPE") or xml_bytes.startswith(b"<plist")):
+                xml_bytes = b'<?xml version="1.0" encoding="UTF-8"?>\n' + xml_bytes
             try:
                 parsed = plistlib.loads(xml_bytes)
                 if isinstance(parsed, dict):
@@ -359,7 +361,7 @@ def inspect_zip_codesign(zip_path: str) -> dict:
         helper_extra_inj = sorted(
             {k for h in helpers_out for k in h["injectionEntitlements"]} - set(main_cs.get("injectionEntitlements", []))
         )
-        helper_missing_hr = any(not h["hardenedRuntimeAll"] for h in helpers_out)
+        helper_missing_hr = bool(main_cs.get("hardenedRuntimeAll")) and any(not h["hardenedRuntimeAll"] for h in helpers_out)
         return {
             "appBundle": os.path.basename(top_prefix.rstrip("/")),
             "main": main_cs,

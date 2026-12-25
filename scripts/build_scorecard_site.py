@@ -660,9 +660,9 @@ document.querySelectorAll("button.cohort").forEach(btn => {
     renderTable();
   });
 });
-document.querySelectorAll("button.chip").forEach(btn => {
+document.querySelectorAll(".controls button.chip[data-filter]").forEach(btn => {
   btn.addEventListener("click", () => {
-    document.querySelectorAll("button.chip").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".controls button.chip[data-filter]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     activeFilter = btn.dataset.filter;
     renderTable();
@@ -748,7 +748,7 @@ function renderParityTable(){
   const shown = parityOnlyDiv ? prows.filter(r => r.divs.length > 0) : prows;
   document.getElementById("parity-tbody").innerHTML = shown.map(r => {
     const url = "https://github.com/" + encodeURI(r.repo);
-    const rel = r.sameTag ? esc(r.lTag) : esc(r.lTag + " / " + r.mTag);
+    const rel = r.sameTag ? esc(r.lTag) : esc(r.lTag + " / " + r.mTag + " / " + r.wTag);
     const gStr = esc(r.lGrade + " / " + r.mGrade + " / " + r.wGrade);
     const shortDiv = d => d === "EnableEmbeddedAsarIntegrityValidation" ? "AsarInt" : (d === "OnlyLoadAppFromAsar" ? "OnlyAsar" : d);
     const divHtml = r.divs.length

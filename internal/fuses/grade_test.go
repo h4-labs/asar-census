@@ -33,10 +33,16 @@ func TestGradeAndBadgeSVG(t *testing.T) {
 		t.Fatalf("expected A, got %s", g)
 	}
 
-	// Pre-CVE Electron forces F even with hardened fuses
+	// Pre-CVE macOS Electron (from UA string) forces F even with hardened fuses; Linux matches Python scorecard (A).
 	full.ElectronVersion = "40.8.5"
+	full.VersionFromUA = true
+	full.BinaryPath = "/Applications/Demo.app/Contents/Frameworks/Electron Framework.framework/Electron Framework"
 	if g, _, _ := Grade(full); g != "F" {
-		t.Fatalf("expected F for pre-CVE-2026-70597, got %s", g)
+		t.Fatalf("expected F for macOS pre-CVE-2026-70597, got %s", g)
+	}
+	full.BinaryPath = "/opt/demo/demo"
+	if g, _, _ := Grade(full); g != "A" {
+		t.Fatalf("expected A for Linux build with matching fuses, got %s", g)
 	}
 
 	// Partial hardening -> D

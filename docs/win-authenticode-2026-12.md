@@ -22,7 +22,7 @@ Generated `2026-12-25T03:33:25Z` from official GitHub Release Windows archives m
 
 - `signed=True` here checks for an embedded PE Authenticode `WIN_CERT_TYPE_PKCS_SIGNED_DATA` table and extracts leaf certificate metadata via `openssl`; it does **not** perform Windows SmartScreen/online CRL/OCSP trust-chain verification.
 - Unpacking `.exe` installers separates whether the **outer installer** and the **installed main Electron executable** are both signed (an installer-only signature leaves the installed runtime executable unsigned — e.g. `RSSNext/Folo desktop/v1.19.0`, where `Folo-1.19.0-windows-x64.exe` is signed by `SignPath Foundation` while `Folo.exe` inside carries zero `WIN_CERTIFICATE` blobs).
-- `vercel/hyper v3.4.1` uses legacy dual-signing: primary `md_algs` is `sha1` with a nested `1.3.6.1.4.1.311.2.4.1` SHA-256 signature and timestamp (not SHA-1-only).
+- `vercel/hyper v3.4.1` uses legacy dual-signing: primary `md_algs` is `sha1` with a nested `1.3.6.1.4.1.311.2.4.1` SHA-256 signature and timestamp (verified directly via `openssl asn1parse` + `openssl pkcs7 -inform DER`, `rc=0`, `algs=['sha256']`, `has_ts=True`). Similarly, `buttercup/buttercup-desktop v2.28.1` nested CMS decoding confirmed `sha256` with no timestamp (`has_ts=False`).
 
 ## Per-App Matrix
 

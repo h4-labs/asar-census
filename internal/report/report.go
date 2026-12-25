@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
+	"sort"
 	"strings"
 
 	"github.com/h4-labs/asar-census/internal/audit"
@@ -119,7 +120,7 @@ func ToSARIF(rep *audit.AppReport, version string) ([]byte, error) {
 	type rule struct {
 		ID               string         `json:"id"`
 		ShortDescription text           `json:"shortDescription"`
-		Help             text           `json:"help,omitempty"`
+		Help             *text          `json:"help,omitempty"`
 		Properties       map[string]any `json:"properties,omitempty"`
 	}
 	type result struct {
@@ -143,10 +144,14 @@ func ToSARIF(rep *audit.AppReport, version string) ([]byte, error) {
 			if f.CWE != "" {
 				tags = append(tags, "external/cwe/"+strings.ToLower(f.CWE))
 			}
+			var helpPtr *text
+			if f.Remediation != "" {
+				helpPtr = &text{Text: f.Remediation}
+			}
 			rulesMap[f.RuleID] = rule{
 				ID:               f.RuleID,
 				ShortDescription: text{Text: f.Title},
-				Help:             text{Text: f.Remediation},
+				Help:             helpPtr,
 				Properties:       map[string]any{"tags": tags},
 			}
 		}
@@ -182,6 +187,7 @@ func ToSARIF(rep *audit.AppReport, version string) ([]byte, error) {
 	for _, rl := range rulesMap {
 		rules = append(rules, rl)
 	}
+	sort.Slice(rules, func(i, j int) bool { return rules[i].ID < rules[j].ID })
 	doc := map[string]any{
 		"$schema": "https://json.schemastore.org/sarif-2.1.0.json",
 		"version": "2.1.0",

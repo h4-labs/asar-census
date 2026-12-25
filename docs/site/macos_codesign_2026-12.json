@@ -3862,8 +3862,13 @@
         "teamIds": [
           "DLB2RYLUDX"
         ],
-        "injectionEntitlements": [],
-        "runtimeJitEntitlements": [],
+        "injectionEntitlements": [
+          "com.apple.security.cs.disable-library-validation"
+        ],
+        "runtimeJitEntitlements": [
+          "com.apple.security.cs.allow-jit",
+          "com.apple.security.cs.allow-unsigned-executable-memory"
+        ],
         "tccEntitlements": [],
         "appSandbox": false,
         "sliceDivergent": false,
@@ -3883,14 +3888,23 @@
               "csHard": false,
               "csKill": false
             },
-            "entitlementCount": 0,
+            "entitlementCount": 3,
             "entitlementKeysTrue": [],
-            "injectionEntitlements": [],
-            "runtimeJitEntitlements": [],
+            "injectionEntitlements": [
+              "com.apple.security.cs.disable-library-validation"
+            ],
+            "runtimeJitEntitlements": [
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory"
+            ],
             "tccEntitlements": [],
             "appSandbox": false,
-            "entitlementParseError": "Invalid file",
-            "arch": "x86_64"
+            "arch": "x86_64",
+            "entitlementKeys": [
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory",
+              "com.apple.security.cs.disable-library-validation"
+            ]
           }
         ],
         "executable": "Heroic"
@@ -4643,7 +4657,7 @@
         }
       ],
       "helperExtraInjectionEntitlements": [],
-      "anyHelperMissingHardenedRuntime": true
+      "anyHelperMissingHardenedRuntime": false
     },
     {
       "repo": "gitify-app/gitify",
@@ -4954,7 +4968,7 @@
         }
       ],
       "helperExtraInjectionEntitlements": [],
-      "anyHelperMissingHardenedRuntime": true
+      "anyHelperMissingHardenedRuntime": false
     },
     {
       "repo": "altair-graphql/altair",
@@ -5313,9 +5327,18 @@
         "teamIds": [
           "N3WUQV79ZX"
         ],
-        "injectionEntitlements": [],
-        "runtimeJitEntitlements": [],
-        "tccEntitlements": [],
+        "injectionEntitlements": [
+          "com.apple.security.cs.allow-dyld-environment-variables",
+          "com.apple.security.cs.disable-library-validation"
+        ],
+        "runtimeJitEntitlements": [
+          "com.apple.security.cs.allow-jit",
+          "com.apple.security.cs.allow-unsigned-executable-memory"
+        ],
+        "tccEntitlements": [
+          "com.apple.security.device.audio-input",
+          "com.apple.security.device.camera"
+        ],
         "appSandbox": false,
         "sliceDivergent": false,
         "slices": [
@@ -5334,14 +5357,32 @@
               "csHard": false,
               "csKill": false
             },
-            "entitlementCount": 0,
+            "entitlementCount": 8,
             "entitlementKeysTrue": [],
-            "injectionEntitlements": [],
-            "runtimeJitEntitlements": [],
-            "tccEntitlements": [],
+            "injectionEntitlements": [
+              "com.apple.security.cs.disable-library-validation",
+              "com.apple.security.cs.allow-dyld-environment-variables"
+            ],
+            "runtimeJitEntitlements": [
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory"
+            ],
+            "tccEntitlements": [
+              "com.apple.security.device.audio-input",
+              "com.apple.security.device.camera"
+            ],
             "appSandbox": false,
-            "entitlementParseError": "Invalid file",
-            "arch": "x86_64"
+            "arch": "x86_64",
+            "entitlementKeys": [
+              "com.apple.security.cs.allow-dyld-environment-variables",
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory",
+              "com.apple.security.cs.disable-library-validation",
+              "com.apple.security.device.audio-input",
+              "com.apple.security.device.bluetooth",
+              "com.apple.security.device.camera",
+              "com.apple.security.network.client"
+            ]
           },
           {
             "signed": true,
@@ -5358,14 +5399,32 @@
               "csHard": false,
               "csKill": false
             },
-            "entitlementCount": 0,
+            "entitlementCount": 8,
             "entitlementKeysTrue": [],
-            "injectionEntitlements": [],
-            "runtimeJitEntitlements": [],
-            "tccEntitlements": [],
+            "injectionEntitlements": [
+              "com.apple.security.cs.disable-library-validation",
+              "com.apple.security.cs.allow-dyld-environment-variables"
+            ],
+            "runtimeJitEntitlements": [
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory"
+            ],
+            "tccEntitlements": [
+              "com.apple.security.device.audio-input",
+              "com.apple.security.device.camera"
+            ],
             "appSandbox": false,
-            "entitlementParseError": "Invalid file",
-            "arch": "arm64"
+            "arch": "arm64",
+            "entitlementKeys": [
+              "com.apple.security.cs.allow-dyld-environment-variables",
+              "com.apple.security.cs.allow-jit",
+              "com.apple.security.cs.allow-unsigned-executable-memory",
+              "com.apple.security.cs.disable-library-validation",
+              "com.apple.security.device.audio-input",
+              "com.apple.security.device.bluetooth",
+              "com.apple.security.device.camera",
+              "com.apple.security.network.client"
+            ]
           }
         ],
         "executable": "vesktop"
@@ -5460,9 +5519,7 @@
           "tccEntitlements": []
         }
       ],
-      "helperExtraInjectionEntitlements": [
-        "com.apple.security.cs.disable-library-validation"
-      ],
+      "helperExtraInjectionEntitlements": [],
       "anyHelperMissingHardenedRuntime": false
     },
     {
@@ -6437,7 +6494,7 @@
         }
       ],
       "helperExtraInjectionEntitlements": [],
-      "anyHelperMissingHardenedRuntime": true
+      "anyHelperMissingHardenedRuntime": false
     },
     {
       "repo": "viarotel-org/escrcpy",
@@ -6543,7 +6600,7 @@
         }
       ],
       "helperExtraInjectionEntitlements": [],
-      "anyHelperMissingHardenedRuntime": true
+      "anyHelperMissingHardenedRuntime": false
     },
     {
       "repo": "ganeshrvel/openmtp",

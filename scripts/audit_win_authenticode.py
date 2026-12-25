@@ -123,6 +123,8 @@ def inspect_authenticode_file(path: str) -> dict:
             timeout=15,
             check=False,
         )
+        if p7.returncode != 0:
+            continue
         p7_txt = p7.stdout.decode("utf-8", "replace")
         in_md_algs = False
         for line in p7_txt.splitlines():
@@ -151,6 +153,21 @@ def inspect_authenticode_file(path: str) -> dict:
             has_timestamp = True
         if "1.3.6.1.4.1.311.2.4.1" in p7_txt:
             has_nested = True
+            p_asn = subprocess.run(["openssl", "asn1parse", "-inform", "DER"], input=der, capture_output=True, timeout=15, check=False)
+            alines = p_asn.stdout.decode("utf-8", "replace").splitlines()
+            for ai, aln in enumerate(alines):
+                if "1.3.6.1.4.1.311.2.4.1" in aln:
+                    for aj in range(ai + 1, min(ai + 6, len(alines))):
+                        nm = re.search(r"^\s*(\d+):d=\d+\s+hl=(\d+)\s+l=\s*(\d+)\s+cons:\s+SEQUENCE", alines[aj])
+                        if nm:
+                            noff, nhl, nl = int(nm.group(1)), int(nm.group(2)), int(nm.group(3))
+                            nb = der[noff : noff + nhl + nl]
+                            p2 = subprocess.run(["openssl", "pkcs7", "-inform", "DER", "-print", "-noout"], input=nb, capture_output=True, timeout=15, check=False)
+                            if p2.returncode == 0:
+                                t2 = p2.stdout.decode("utf-8", "replace")
+                                if any(oid in t2 for oid in ("1.3.6.1.4.1.311.3.3.1", "1.2.840.113549.1.9.16.2.14", "1.2.840.113549.1.9.6", "countersignature")):
+                                    has_timestamp = True
+                            break
 
         if not leaf_info:
             pk = subprocess.run(

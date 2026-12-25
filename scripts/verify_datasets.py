@@ -151,6 +151,29 @@ def verify(docs_dir: str, site_dir: str) -> tuple[list[str], dict]:
         else:
             site_copies_ok += 1
 
+    # 5b. Assert zero entitlementParseError entries and consistent helper HR logic across macOS codesign dataset.
+    ent_parse_errors = 0
+    for repo, cr in cs_map.items():
+        cm = cr.get("main") or {}
+        for sl in cm.get("slices") or []:
+            if sl.get("entitlementParseError"):
+                ent_parse_errors += 1
+                errors.append(f"cs {repo}: main entitlementParseError={sl.get('entitlementParseError')}")
+        for h in cr.get("helpers") or []:
+            for sl in h.get("slices") or []:
+                if sl.get("entitlementParseError"):
+                    ent_parse_errors += 1
+                    errors.append(f"cs {repo}: helper {h.get('name')} entitlementParseError={sl.get('entitlementParseError')}")
+        if cr.get("anyHelperMissingHardenedRuntime") and not cm.get("hardenedRuntimeAll"):
+            errors.append(f"cs {repo}: anyHelperMissingHardenedRuntime=True despite main hardenedRuntimeAll=False")
+
+    # 5c. Verify docs/site/index.html contains the scoped main-table chip selector.
+    site_html = os.path.join(site_dir, "index.html")
+    if not os.path.isfile(site_html):
+        errors.append(f"missing {site_html}")
+    elif '.controls button.chip[data-filter]' not in open(site_html, "r", encoding="utf-8").read():
+        errors.append("docs/site/index.html missing scoped .controls button.chip[data-filter] selector")
+
     # 6. Independently recompute Combined 3-OS Pass Rate and single-gap near-misses.
     passed: list[str] = []
     near_miss: list[tuple[str, str]] = []

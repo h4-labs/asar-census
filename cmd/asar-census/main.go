@@ -144,6 +144,10 @@ func runScan(args []string, stdout, stderr io.Writer) int {
 	} else {
 		_, _ = stdout.Write(out)
 	}
+	if err := validateFailOn(*failOn); err != nil {
+		fmt.Fprintf(stderr, "asar-census scan: %v\n", err)
+		return 2
+	}
 	if shouldFail(rep, *failOn) {
 		return 1
 	}
@@ -242,6 +246,15 @@ func runDemo(stdout io.Writer) int {
 	return 0
 }
 
+func validateFailOn(threshold string) error {
+	switch strings.ToLower(strings.TrimSpace(threshold)) {
+	case "none", "", "critical", "high", "medium", "low":
+		return nil
+	default:
+		return fmt.Errorf("invalid --fail-on %q (expected critical, high, medium, low, or none)", threshold)
+	}
+}
+
 func shouldFail(rep *audit.AppReport, threshold string) bool {
 	switch strings.ToLower(strings.TrimSpace(threshold)) {
 	case "none", "":
@@ -255,6 +268,6 @@ func shouldFail(rep *audit.AppReport, threshold string) bool {
 	case "low":
 		return len(rep.Findings) > 0
 	default:
-		return rep.CriticalCount > 0 || rep.HighCount > 0
+		return false
 	}
 }

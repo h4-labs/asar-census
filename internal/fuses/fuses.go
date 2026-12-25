@@ -137,7 +137,7 @@ func ScanBytes(name string, data []byte) FuseReport {
 				rep.WireLength = wlen
 				rep.Fuses = fs
 				rep.ByName = byName
-			} else if int64(abs) > rep.Offset+64 {
+			} else if int64(abs) > rep.Offset+64 && len(rep.Slices) < 16 {
 				rep.Slices = append(rep.Slices, FuseReport{
 					BinaryPath:  name,
 					Found:       true,
@@ -200,7 +200,7 @@ func ScanFile(path string) (FuseReport, error) {
 							rep.WireLength = wlen
 							rep.Fuses = fs
 							rep.ByName = byName
-						} else if abs > rep.Offset+64 {
+						} else if abs > rep.Offset+64 && len(rep.Slices) < 16 {
 							rep.Slices = append(rep.Slices, FuseReport{
 								BinaryPath:  path,
 								Found:       true,

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"html"
 	"strings"
+	"unicode/utf8"
 )
 
 // Grade computes a deterministic hardening grade (A+, A, B, C, D, F) from
@@ -20,12 +21,11 @@ func Grade(fr *FuseReport) (grade, color, reason string) {
 	onlyAsar := b["OnlyLoadAppFromAsar"] == StateEnable
 	cookie := b["EnableCookieEncryption"] == StateEnable
 
-	if IsVulnerableToCVE202670597(fr.ElectronVersion) {
+	if fr.VersionFromUA && IsVulnerableToCVE202670597(fr.ElectronVersion) {
 		lowPath := strings.ToLower(strings.ReplaceAll(fr.BinaryPath, "\\", "/"))
 		if strings.Contains(lowPath, ".app/") || strings.Contains(lowPath, "electron framework") {
 			return "F", "#f85149", "macOS Electron " + fr.ElectronVersion + " predates CVE-2026-70597 fixes (39.8.8/40.9.0/41.2.1)"
 		}
-		return "F", "#f85149", "EOL Electron " + fr.ElectronVersion + " (< 39.8.8/40.9.0/41.2.1)"
 	}
 	if execOff && asarInt && onlyAsar && cookie {
 		return "A+", "#2ea043", "exec/debug disabled, ASAR integrity + cookie encryption enabled"
@@ -51,13 +51,26 @@ func Grade(fr *FuseReport) (grade, color, reason string) {
 	return "F", "#f85149", "RunAsNode, NODE_OPTIONS, and --inspect all enabled"
 }
 
+func stripXMLControl(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 && r != '\t' && r != '\n' && r != '\r' {
+			return -1
+		}
+		return r
+	}, s)
+}
+
 // RenderBadgeSVG returns a self-contained flat SVG shield summarizing the fuse grade.
 func RenderBadgeSVG(label, grade, color, title string) string {
 	if label == "" {
 		label = "electron fuses"
 	}
-	lw := len(label)*6 + 18
-	rw := len(grade)*8 + 18
+	label = stripXMLControl(label)
+	grade = stripXMLControl(grade)
+	title = stripXMLControl(title)
+	color = stripXMLControl(color)
+	lw := utf8.RuneCountInString(label)*6 + 18
+	rw := utf8.RuneCountInString(grade)*8 + 18
 	total := lw + rw
 	lx := float64(lw) / 2
 	rx := float64(lw) + float64(rw)/2

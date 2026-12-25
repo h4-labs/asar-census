@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/xml"
 	"math"
 	"os"
 	"path/filepath"
@@ -270,10 +271,7 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 			if isPlaceholderOrLowEntropy(m) {
 				continue
 			}
-			prefix := m
-			if len(prefix) > 6 {
-				prefix = prefix[:6]
-			}
+			prefix := safeSecretPrefix(m)
 			sum := sha256.Sum256([]byte(m))
 			fp := hex.EncodeToString(sum[:6])
 			rep.add(Finding{
@@ -287,7 +285,6 @@ func AuditSourceBytes(rep *AppReport, location string, content []byte) {
 				Remediation: "Remove secrets from client bundles and broker API calls through a backend service.",
 				Fingerprint: fp,
 			})
-			break
 		}
 	}
 	if strings.EqualFold(filepath.Base(location), "package.json") && hasTraversalMain(src) {
@@ -450,6 +447,23 @@ func hasUnsafeContextBridgeExpose(src string) bool {
 					inStr = 0
 				}
 				continue
+			}
+			if c == '/' && i+1 < end {
+				if src[i+1] == '/' {
+					i += 2
+					for i < end && src[i] != '\n' {
+						i++
+					}
+					continue
+				}
+				if src[i+1] == '*' {
+					i += 2
+					for i+1 < end && !(src[i] == '*' && src[i+1] == '/') {
+						i++
+					}
+					i++
+					continue
+				}
 			}
 			if c == '\'' || c == '"' || c == '`' {
 				inStr = c
@@ -801,9 +815,8 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 		// Binary plists lack XML <dict> delimiters; defer full bplist decoding rather than emitting heuristic mismatches.
 		return
 	}
-	txt := string(b)
-	idx := strings.Index(txt, "ElectronAsarIntegrity")
-	if idx < 0 {
+	entries, foundKey := parseElectronAsarIntegrityPlist(b)
+	if !foundKey {
 		rep.add(Finding{
 			RuleID:      "ASAR-009",
 			CWE:         "CWE-345",
@@ -819,30 +832,21 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 	if rep.AsarHdrSHA256 == "" {
 		return
 	}
-	sub := txt[idx:]
-	if len(sub) > 8192 {
-		sub = sub[:8192]
-	}
-	if appIdx := strings.Index(sub, "Resources/app.asar"); appIdx >= 0 {
-		sub = sub[appIdx:]
-		if endDict := strings.Index(sub, "</dict>"); endDict > 0 {
-			sub = sub[:endDict]
+	appHash, hasApp := entries["Resources/app.asar"]
+	if !hasApp {
+		if _, hasDef := entries["Resources/default_app.asar"]; hasDef {
+			rep.add(Finding{
+				RuleID:      "ASAR-009",
+				CWE:         "CWE-345",
+				Severity:    "HIGH",
+				Target:      p,
+				Location:    p,
+				Title:       "Missing Resources/app.asar Entry in macOS ElectronAsarIntegrity",
+				Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED, but Info.plist only lists Resources/default_app.asar instead of Resources/app.asar",
+				Remediation: "Populate ElectronAsarIntegrity.Resources/app.asar with the packaged app.asar header SHA-256 during signing.",
+			})
+			return
 		}
-	} else if strings.Contains(sub, "default_app.asar") {
-		rep.add(Finding{
-			RuleID:      "ASAR-009",
-			CWE:         "CWE-345",
-			Severity:    "HIGH",
-			Target:      p,
-			Location:    p,
-			Title:       "Missing Resources/app.asar Entry in macOS ElectronAsarIntegrity",
-			Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED, but Info.plist only lists Resources/default_app.asar instead of Resources/app.asar",
-			Remediation: "Populate ElectronAsarIntegrity.Resources/app.asar with the packaged app.asar header SHA-256 during signing.",
-		})
-		return
-	}
-	hashes := reHex64.FindAllString(sub, -1)
-	if len(hashes) == 0 {
 		rep.add(Finding{
 			RuleID:      "ASAR-009",
 			CWE:         "CWE-345",
@@ -850,16 +854,27 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 			Target:      p,
 			Location:    p,
 			Title:       "Malformed ElectronAsarIntegrity Hash in macOS Info.plist",
-			Detail:      "ElectronAsarIntegrity key is present but no 64-hex SHA-256 digest was found within its plist block",
+			Detail:      "ElectronAsarIntegrity key is present but lacks a Resources/app.asar hash entry",
+			Remediation: "Regenerate ElectronAsarIntegrity SHA-256 header hash during packaging.",
+		})
+		return
+	}
+	if len(appHash) != 64 || !reHex64.MatchString(appHash) {
+		rep.add(Finding{
+			RuleID:      "ASAR-009",
+			CWE:         "CWE-345",
+			Severity:    "HIGH",
+			Target:      p,
+			Location:    p,
+			Title:       "Malformed ElectronAsarIntegrity Hash in macOS Info.plist",
+			Detail:      "ElectronAsarIntegrity.Resources/app.asar does not contain a valid 64-hex SHA-256 digest",
 			Remediation: "Regenerate ElectronAsarIntegrity SHA-256 header hash during packaging.",
 		})
 		return
 	}
 	want := strings.ToLower(rep.AsarHdrSHA256)
-	for _, h := range hashes {
-		if strings.ToLower(h) == want {
-			return
-		}
+	if strings.EqualFold(appHash, want) {
+		return
 	}
 	rep.add(Finding{
 		RuleID:      "ASAR-009",
@@ -868,9 +883,102 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 		Target:      p,
 		Location:    p,
 		Title:       "ElectronAsarIntegrity SHA-256 Mismatch in macOS Info.plist",
-		Detail:      "app.asar header SHA-256 (" + want[:12] + "...) does not match Info.plist ElectronAsarIntegrity hash (" + strings.ToLower(hashes[0])[:12] + "...)",
+		Detail:      "app.asar header SHA-256 (" + want[:12] + "...) does not match Info.plist ElectronAsarIntegrity hash (" + strings.ToLower(appHash)[:12] + "...)",
 		Remediation: "Rebuild and re-sign the macOS bundle so Info.plist matches the packaged app.asar header hash.",
 	})
+}
+
+func safeSecretPrefix(m string) string {
+	for _, p := range []string{"github_pat_", "sk-ant-", "sk-proj-", "sk-or-v1-", "sk_live_", "rk_live_", "glpat-", "ghp_", "gho_", "ghu_", "ghs_", "ghr_", "AKIA", "ASIA", "AIza", "xoxb-", "xoxp-", "xoxa-", "xoxr-", "xoxs-", "sk-", "gsk_", "hf_", "npm_", "pypi-", "SG."} {
+		if strings.HasPrefix(m, p) {
+			return p
+		}
+	}
+	if len(m) > 3 {
+		return m[:3]
+	}
+	return m
+}
+
+func parseElectronAsarIntegrityPlist(data []byte) (map[string]string, bool) {
+	entries := map[string]string{}
+	dec := xml.NewDecoder(bytes.NewReader(data))
+	found := false
+	dictDepth := 0
+	inIntegrity := false
+	integrityDepth := 0
+	inResourceKey := ""
+	resourceDepth := 0
+	var curKey, curStr string
+	readingKey := false
+	readingStr := false
+	for {
+		tok, err := dec.Token()
+		if err != nil {
+			break
+		}
+		switch t := tok.(type) {
+		case xml.StartElement:
+			switch t.Name.Local {
+			case "dict":
+				dictDepth++
+				if dictDepth == 2 && curKey == "ElectronAsarIntegrity" && !inIntegrity {
+					found = true
+					inIntegrity = true
+					integrityDepth = dictDepth
+					curKey = ""
+				} else if inIntegrity && dictDepth == integrityDepth+1 && curKey != "" {
+					inResourceKey = curKey
+					resourceDepth = dictDepth
+					curKey = ""
+				}
+			case "key":
+				if dictDepth == 1 || (inIntegrity && (dictDepth == integrityDepth || dictDepth == resourceDepth)) {
+					readingKey = true
+					curKey = ""
+				}
+			case "string":
+				if inIntegrity && inResourceKey != "" && dictDepth == resourceDepth && curKey == "hash" {
+					readingStr = true
+					curStr = ""
+				}
+			default:
+				if dictDepth == 1 && curKey != "" {
+					curKey = ""
+				}
+			}
+		case xml.CharData:
+			if readingKey {
+				curKey += string(t)
+			} else if readingStr {
+				curStr += string(t)
+			}
+		case xml.EndElement:
+			switch t.Name.Local {
+			case "key":
+				readingKey = false
+				curKey = strings.TrimSpace(curKey)
+			case "string":
+				if readingStr {
+					readingStr = false
+					entries[inResourceKey] = strings.TrimSpace(curStr)
+					curKey = ""
+				}
+			case "dict":
+				if inIntegrity && dictDepth == resourceDepth {
+					inResourceKey = ""
+					resourceDepth = 0
+				} else if inIntegrity && dictDepth == integrityDepth {
+					inIntegrity = false
+					integrityDepth = 0
+				}
+				if dictDepth > 0 {
+					dictDepth--
+				}
+			}
+		}
+	}
+	return entries, found
 }
 
 func checkSiblingUnpackedAppDir(rep *AppReport, asarPath string) {

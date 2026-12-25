@@ -107,7 +107,7 @@ func parseReader(name string, r io.ReaderAt, mem []byte) (*Archive, error) {
 	hdrObjSize := binary.LittleEndian.Uint32(pre[4:8])
 	hdrSize := binary.LittleEndian.Uint32(pre[8:12])
 	hdrJSONLen := binary.LittleEndian.Uint32(pre[12:16])
-	if sizePickleLen != 4 || hdrObjSize < 8 || hdrSize < 4 || hdrSize > hdrObjSize || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes || uint64(hdrObjSize) > uint64(MaxHeaderBytes)+64 || uint64(hdrObjSize) < 8+uint64(hdrJSONLen) {
+	if sizePickleLen != 4 || hdrObjSize < 8 || hdrSize < 4 || hdrSize > hdrObjSize || hdrJSONLen == 0 || hdrJSONLen > MaxHeaderBytes || uint64(hdrSize) < 4+uint64(hdrJSONLen) || uint64(hdrObjSize) > uint64(MaxHeaderBytes)+64 || uint64(hdrObjSize) < 8+uint64(hdrJSONLen) {
 		return nil, fmt.Errorf("asar: invalid or oversized header (pickle=%d obj=%d hdr=%d json=%d)", sizePickleLen, hdrObjSize, hdrSize, hdrJSONLen)
 	}
 	var totalSize int64 = -1
