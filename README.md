@@ -35,6 +35,7 @@ Checks packaged Electron binaries (PE, ELF, Mach-O, AppImage) and `resources/app
   - `SIGN-MAC-001` (`HIGH`): top-level macOS Mach-O executable is unsigned or ad-hoc signed (`CS_ADHOC`)
   - `SIGN-MAC-002` (`HIGH`): macOS Mach-O executable omits Hardened Runtime (`CS_RUNTIME = 0x10000`)
   - `SIGN-MAC-003` (`HIGH`/`CRITICAL`): macOS Mach-O executable enables `get-task-allow` / `cs.debugger` (`CRITICAL`), `disable-library-validation`, `allow-dyld-environment-variables`, or `disable-executable-page-protection` (`HIGH`)
+  - `SIGN-MAC-004` (`HIGH`/`CRITICAL`): nested macOS `Contents/Frameworks/*.app/Contents/MacOS/*` helper executable is weaker than the main binary (unsigned/ad-hoc, omits `CS_RUNTIME`, or adds an injection entitlement absent from the main executable, e.g., `Helper (Plugin).app` `disable-library-validation`)
   - `SIGN-WIN-001` (`HIGH`): Windows PE executable lacks an embedded Authenticode `WIN_CERT_TYPE_PKCS_SIGNED_DATA` signature (`IMAGE_DIRECTORY_ENTRY_SECURITY`)
 
 ## Install

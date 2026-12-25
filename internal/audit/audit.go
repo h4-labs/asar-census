@@ -516,6 +516,7 @@ func ScanTarget(target string) (*AppReport, error) {
 	var asarPaths []string
 	var binCands []candBin
 	var macMainExes []string
+	var macHelperExes []string
 	var plistPaths []string
 	_ = filepath.WalkDir(target, func(p string, d os.DirEntry, werr error) error {
 		if werr != nil || d.IsDir() || d.Type()&os.ModeSymlink != 0 {
@@ -531,8 +532,12 @@ func ScanTarget(target string) (*AppReport, error) {
 			plistPaths = append(plistPaths, p)
 			return nil
 		}
-		if strings.Contains(slash, "/Contents/MacOS/") && !strings.Contains(slash, "/Contents/Frameworks/") {
-			macMainExes = append(macMainExes, p)
+		if strings.Contains(slash, "/Contents/MacOS/") {
+			if strings.Contains(slash, "/Contents/Frameworks/") && strings.Contains(slash, ".app/Contents/MacOS/") {
+				macHelperExes = append(macHelperExes, p)
+			} else if !strings.Contains(slash, "/Contents/Frameworks/") {
+				macMainExes = append(macMainExes, p)
+			}
 		}
 		info, ierr := d.Info()
 		if ierr != nil || info.Size() < 1<<20 {
@@ -595,7 +600,7 @@ func ScanTarget(target string) (*AppReport, error) {
 	if rep.Fuses != nil && rep.Fuses.Found && rep.Fuses.ByName["EnableEmbeddedAsarIntegrityValidation"] == fuses.StateEnable {
 		checkMacOSInfoPlistIntegrity(rep, plistPaths)
 	}
-	checkExecutableSigning(rep, macMainExes)
+	checkExecutableSigning(rep, macMainExes, macHelperExes)
 	return rep, nil
 }
 
@@ -672,18 +677,93 @@ func EvaluateSigning(rep *AppReport, sr signing.Report) {
 	}
 }
 
-func checkExecutableSigning(rep *AppReport, macMainExes []string) {
+func checkExecutableSigning(rep *AppReport, macMainExes, macHelperExes []string) {
 	// Prefer top-level .app/Contents/MacOS/<exe> (outside Contents/Frameworks/) over Electron Framework dylib.
 	sort.Strings(macMainExes)
+	var mainSig *signing.Report
 	for _, p := range macMainExes {
 		if sr, err := signing.InspectFile(p); err == nil && sr.Format == "macho" {
 			EvaluateSigning(rep, sr)
-			return
+			cp := sr
+			mainSig = &cp
+			break
 		}
+	}
+	if mainSig != nil && len(macHelperExes) > 0 {
+		evaluateHelperSigning(rep, *mainSig, macHelperExes)
+		return
+	}
+	if mainSig != nil {
+		return
 	}
 	if rep.BinaryPath != "" && strings.HasSuffix(strings.ToLower(rep.BinaryPath), ".exe") {
 		if sr, err := signing.InspectFile(rep.BinaryPath); err == nil && sr.Format == "pe" {
 			EvaluateSigning(rep, sr)
+		}
+	}
+}
+
+// evaluateHelperSigning flags nested Contents/Frameworks/*.app/Contents/MacOS/*
+// executables that carry weaker signing flags or extra code-injection entitlements
+// relative to the top-level main bundle executable (SIGN-MAC-004).
+func evaluateHelperSigning(rep *AppReport, mainSig signing.Report, helperPaths []string) {
+	sort.Strings(helperPaths)
+	mainInj := make(map[string]bool, len(mainSig.InjectionEntitlements))
+	for _, e := range mainSig.InjectionEntitlements {
+		mainInj[e] = true
+	}
+	for _, hp := range helperPaths {
+		sr, err := signing.InspectFile(hp)
+		if err != nil || sr.Format != "macho" {
+			continue
+		}
+		if mainSig.Signed && !mainSig.Adhoc && (!sr.Signed || sr.Adhoc) {
+			reason := "unsigned"
+			if sr.Adhoc {
+				reason = "ad-hoc signed"
+			}
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-004",
+				CWE:         "CWE-347",
+				Severity:    "HIGH",
+				Target:      hp,
+				Location:    hp,
+				Title:       "macOS Helper Executable Weaker Signature Than Main App",
+				Detail:      "nested helper " + filepath.Base(hp) + " is " + reason + " while the main executable carries a non-ad-hoc signature",
+				Remediation: "Sign all nested Helper .app bundles with the same Developer ID identity and Hardened Runtime policy as the main app.",
+			})
+			continue
+		}
+		if mainSig.HardenedRuntime && !sr.HardenedRuntime {
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-004",
+				CWE:         "CWE-693",
+				Severity:    "HIGH",
+				Target:      hp,
+				Location:    hp,
+				Title:       "macOS Helper Executable Omits Hardened Runtime",
+				Detail:      "nested helper " + filepath.Base(hp) + " lacks CS_RUNTIME (0x10000) while the main executable enables Hardened Runtime",
+				Remediation: "Enable --options runtime on every nested Helper .app bundle.",
+			})
+		}
+		for _, ent := range sr.InjectionEntitlements {
+			if mainInj[ent] {
+				continue
+			}
+			sev := "HIGH"
+			if ent == "com.apple.security.get-task-allow" || ent == "com.apple.security.cs.debugger" {
+				sev = "CRITICAL"
+			}
+			rep.add(Finding{
+				RuleID:      "SIGN-MAC-004",
+				CWE:         "CWE-250",
+				Severity:    sev,
+				Target:      hp,
+				Location:    hp,
+				Title:       "macOS Helper Adds Code-Injection Entitlement (" + ent + ")",
+				Detail:      "nested helper " + filepath.Base(hp) + " enables " + ent + "=true absent from the main executable",
+				Remediation: "Remove unnecessary exception entitlements from nested Helper .app bundles (especially Helper (Plugin).app).",
+			})
 		}
 	}
 }
