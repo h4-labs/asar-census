@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-25T02:43:04Z",
-  "appsAudited": 24,
+  "generatedAt": "2026-12-25T03:05:01Z",
+  "appsAudited": 44,
   "results": [
     {
       "repo": "antares-sql/antares",
@@ -1275,7 +1275,1081 @@
           "GrantFileProtocolExtraPrivileges": "DISABLED"
         }
       }
+    },
+    {
+      "repo": "altair-graphql/altair",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v8.5.15",
+        "electronVersion": "38.3.0",
+        "grade": "F",
+        "sha256": "313fcbfb2cb13ca3f82952a200e0f96b65323b13d72b70693daa4e32fc5c02d9",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v8.5.15",
+        "electronVersion": "38.3.0",
+        "grade": "F",
+        "sha256": "e685204c835a19c7ceacb847128515629afcd89dcc2590ed3baacc40cedef686",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v8.5.15",
+        "asset": "altair_8.5.15_x64_win.exe",
+        "kind": "exe",
+        "sizeMB": 150.3,
+        "electronVersion": "38.3.0",
+        "grade": "F",
+        "sha256": "24917d65ed5a4107ce5aad83cd3ce628f35724f99aacd0623ce59420b9293577",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "buttercup/buttercup-desktop",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v2.28.1",
+        "electronVersion": "22.3.27",
+        "grade": "B",
+        "sha256": "882bafb3e162b183ef0a63d583576160c5fe2f0dd69ab312472b5dcba4cbaf18",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "macos": {
+        "tag": "v2.28.1",
+        "electronVersion": "22.3.27",
+        "grade": "F",
+        "sha256": "e62623159eccf9a455955842031fb58e2091be78476f472a7639ae9b4308e7c8",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "windows": {
+        "tag": "v2.28.1",
+        "asset": "Buttercup-win-x64-2.28.1-portable.exe",
+        "kind": "exe",
+        "sizeMB": 75.1,
+        "electronVersion": "22.3.27",
+        "grade": "B",
+        "sha256": "f30da5efc63963b9cef765db45d241d87362d251e643f2d99d6c5ceef62bffd9",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      }
+    },
+    {
+      "repo": "electron/fiddle",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v0.39.0",
+        "electronVersion": "40.8.5",
+        "grade": "B",
+        "sha256": "dc79ea2ea29a1bd088ce0008d4d88af76e77e56b590bede3555e5f1cbeb4ba83",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v0.39.0",
+        "electronVersion": "40.8.5",
+        "grade": "F",
+        "sha256": "97fc006be2e6431b58c5dbe35c888eda30ad37c549ba63ea6ebe279512dce302",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v0.39.0",
+        "asset": "electron-fiddle-0.39.0-win32-x64-setup.exe",
+        "kind": "exe",
+        "sizeMB": 139.3,
+        "electronVersion": "40.8.5",
+        "grade": "B",
+        "sha256": "3ab13b8491e7548b6273cddba084e47c646196f1dd9f993a6e3e2795006adfb1",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "headsetapp/headset-electron",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v4.2.1",
+        "electronVersion": "14.2.9",
+        "grade": "F",
+        "sha256": "f3582c22aef8b2081ab84ea0f2933acf4e4a4e6b1b7b8f4265af5a450103c0ca",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "N/A",
+          "EnableNodeCliInspectArguments": "N/A",
+          "EnableEmbeddedAsarIntegrityValidation": "N/A",
+          "OnlyLoadAppFromAsar": "N/A",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "macos": {
+        "tag": "v4.2.1",
+        "electronVersion": "14.2.9",
+        "grade": "F",
+        "sha256": "a46fde8dfebbe4e4d19a5645e79b80954f1d26e2b58696e57383b94d36a140f3",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "N/A",
+          "EnableNodeCliInspectArguments": "N/A",
+          "EnableEmbeddedAsarIntegrityValidation": "N/A",
+          "OnlyLoadAppFromAsar": "N/A",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "windows": {
+        "tag": "v4.2.1",
+        "asset": "headset-4.2.1-setup.exe",
+        "kind": "exe",
+        "sizeMB": 103.7,
+        "electronVersion": "14.2.9",
+        "grade": "F",
+        "sha256": "22fe2a659c7bb613c979cbf17387f6b467b5db36ad0092186a5c0bb8dd6385e1",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "N/A",
+          "EnableNodeCliInspectArguments": "N/A",
+          "EnableEmbeddedAsarIntegrityValidation": "N/A",
+          "OnlyLoadAppFromAsar": "N/A",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      }
+    },
+    {
+      "repo": "Heroic-Games-Launcher/HeroicGamesLauncher",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v2.22.4",
+        "electronVersion": "43.1.1",
+        "grade": "F",
+        "sha256": "46aa36778f16d98a86823fc42fcb7ef47efab346ff19380165201aa373ebf70a",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v2.22.4",
+        "electronVersion": "43.1.1",
+        "grade": "F",
+        "sha256": "0419253a48901ea858cb1b85c1f83653eefba4255bd5d31537d8952740b23d0e",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v2.22.4",
+        "asset": "Heroic-2.22.4-Portable-x64.exe",
+        "kind": "exe",
+        "sizeMB": 154.6,
+        "electronVersion": "43.1.1",
+        "grade": "F",
+        "sha256": "8ee32f595545bd12b02aa1f84da75c0cc87208d93a47a0887a7eeb1165076bca",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "httpie/desktop",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v2025.2.0",
+        "electronVersion": "21.2.0",
+        "grade": "F",
+        "sha256": "a850e215741b60087079086061f656fe550cb66c34f6da93f6dfc63c946d654f",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "macos": {
+        "tag": "v2025.2.0",
+        "electronVersion": "21.2.0",
+        "grade": "F",
+        "sha256": "95ab44e1a7ed4ef8c896c7024ed2888a8d5d777d4dedaf6ed7eb182c3bc7f7ab",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "windows": {
+        "tag": "v2025.2.0",
+        "asset": "HTTPie-Setup-2025.2.0.exe",
+        "kind": "exe",
+        "sizeMB": 78.4,
+        "electronVersion": "21.2.0",
+        "grade": "F",
+        "sha256": "17f0e0312ac813cd6517b271bff4c0af74d452822075e97bc26e420de0800ed5",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      }
+    },
+    {
+      "repo": "laurent22/joplin",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v3.7.27",
+        "electronVersion": "42.11.18",
+        "grade": "F",
+        "sha256": "10738ea27c45ab2fb5d5ddb9ce7bfbc548f95b735dfa85476f6c3a4bd6419a8b",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v3.7.27",
+        "electronVersion": "42.11.18",
+        "grade": "F",
+        "sha256": "5719a9f925f5ff4b1af3d4172adc2b96c4ca4604b16de2ca8053df0adca50c32",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v3.7.27",
+        "asset": "JoplinPortable.exe",
+        "kind": "exe",
+        "sizeMB": 368.7,
+        "electronVersion": "42.11.18",
+        "grade": "F",
+        "sha256": "33e12c66d728849d61d2d5a240db824bb8d3a9b61b646d6440b7e80fd81b6596",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "lutzroeder/netron",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v9.4.1",
+        "electronVersion": "45.8.1",
+        "grade": "F",
+        "sha256": "be62cdb841681704df4f20d5cbb81f915b7669bd289866a50bae1e5d3b0ba5fa",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v9.4.1",
+        "electronVersion": "45.8.1",
+        "grade": "F",
+        "sha256": "9b3bacf31427e3fd17d57b51612c204762cd30ab0b3adaec482aa62a5409b74f",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v9.4.1",
+        "asset": "Netron-Setup-9.4.1.exe",
+        "kind": "exe",
+        "sizeMB": 221.5,
+        "electronVersion": "45.8.1",
+        "grade": "F",
+        "sha256": "f9988fb3f4fa0d8a2710207784e33b541b8eea5b47b270723ef77584522d6973",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "massCodeIO/massCode",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v6.5.1",
+        "electronVersion": "34.1.1",
+        "grade": "F",
+        "sha256": "005e23247048b91b0f5a9a3ece2b637213103c510d5154b1b44fda1e07b1a856",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v6.5.1",
+        "electronVersion": "34.1.1",
+        "grade": "F",
+        "sha256": "9049946bc8b45c27dcdeb90a959bac0d5ba7467b2e497d709ceeb805606b7aea",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v6.5.1",
+        "asset": "massCode-6.5.1-x64-portable.exe",
+        "kind": "exe",
+        "sizeMB": 235.9,
+        "electronVersion": "34.1.1",
+        "grade": "F",
+        "sha256": "dd7de24ebda9079c9406be7dc3533f2e18c6cebcb86088d1d1b6723d344c7e95",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "RSSNext/Folo",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "desktop/v1.19.0",
+        "electronVersion": "44.4.3",
+        "grade": "A+",
+        "sha256": "ea1f1ec58f25b97148638ee7af7c9b16ff85fab005da04be50cd08a2cad0ce34",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "desktop/v1.19.0",
+        "electronVersion": "44.4.3",
+        "grade": "A+",
+        "sha256": "a5c457ee6f5257563805adc1054dd6944a546d02a25d341c7d5532492ea7425d",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "desktop/v1.19.0",
+        "asset": "Folo-1.19.0-windows-x64.exe",
+        "kind": "exe",
+        "sizeMB": 156.0,
+        "electronVersion": "44.4.3",
+        "grade": "A+",
+        "sha256": "5f17bacaba296f74dc39d44109cd88c4f5eff989499087a3d3a21a22ff5a0916",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "session-foundation/session-desktop",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v1.19.2",
+        "electronVersion": "40.0.0",
+        "grade": "F",
+        "sha256": "324844989191ed709ae342b0e0027d25cc28f41ec209100785930dad98b4794a",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v1.19.2",
+        "electronVersion": "40.0.0",
+        "grade": "F",
+        "sha256": "98b29de0c66ec561e17fed91ad64e493b805033d83b581ca217193ae79f7fe08",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v1.19.2",
+        "asset": "session-desktop-win-x64-1.19.2.exe",
+        "kind": "exe",
+        "sizeMB": 128.0,
+        "electronVersion": "40.0.0",
+        "grade": "F",
+        "sha256": "837b017d3db53626ef785a84e9fb86f20a8ba281ac3e87ad4a712bb341dc8124",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "sindresorhus/caprine",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v2.61.0",
+        "electronVersion": "29.0.1",
+        "grade": "F",
+        "sha256": "647e2e3480a8bf4209f88de4298278c8e91161f78111919c58f3b9823e643423",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v2.61.0",
+        "electronVersion": "29.0.1",
+        "grade": "F",
+        "sha256": "82763515ff7dc4c4fb68d3055286cdf4be280e7318a1627981762273845d0936",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v2.61.0",
+        "asset": "Caprine-Setup-2.61.0.exe",
+        "kind": "exe",
+        "sizeMB": 82.3,
+        "electronVersion": "29.0.1",
+        "grade": "F",
+        "sha256": "0ef4bb19f540d87356bd33d8d8d8341be279cf4b160a700b6b3d56148d73f8f5",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "standardnotes/app",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "@standardnotes/desktop@3.203.0",
+        "electronVersion": "35.2.0",
+        "grade": "F",
+        "sha256": "1df9d72c8f414824f7cec1ca0a0adcd69ca3ae102459e94d0b82461f45ba5b19",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "@standardnotes/desktop@3.203.0",
+        "electronVersion": "35.2.0",
+        "grade": "F",
+        "sha256": "75f184e78530e55b18854a312a4746dd71d11fc3128aece47c4ce332db47f150",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "@standardnotes/desktop@3.203.0",
+        "asset": "standard-notes-3.203.0-win-x64.exe",
+        "kind": "exe",
+        "sizeMB": 123.8,
+        "electronVersion": "35.2.0",
+        "grade": "F",
+        "sha256": "2859c9bb9027c6800bd3c882770ef2fb1a172310481c4e9bc11d0d94f3ddc142",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "streetwriters/notesnook",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v3.4.15",
+        "electronVersion": "37.10.3",
+        "grade": "F",
+        "sha256": "168a7c01ee351e2652a933cca82a17b5df33c3b70ba80cc466984f29770202c7",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v3.4.15",
+        "electronVersion": "37.10.3",
+        "grade": "F",
+        "sha256": "168b68873a255b9a311446a08e2576af915c2cc6552ed2437af9372fab43a85e",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v3.4.15",
+        "asset": "notesnook_win_x64_portable.exe",
+        "kind": "exe",
+        "sizeMB": 99.0,
+        "electronVersion": "37.10.3",
+        "grade": "F",
+        "sha256": "f099822104b119d567819b60c035da9e9bd7fe1d8be71be99d27fbbdd68b5247",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "trezor/trezor-suite",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [
+        "EnableEmbeddedAsarIntegrityValidation",
+        "OnlyLoadAppFromAsar"
+      ],
+      "linux": {
+        "tag": "v26.12.1",
+        "electronVersion": "44.11.2",
+        "grade": "D",
+        "sha256": "4d5cfe67c3e5870af1777d0af932193db9e2a3ec145b1ab889348a20805c89ee",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v26.12.1",
+        "electronVersion": "44.11.2",
+        "grade": "D",
+        "sha256": "12ee0457bf07e786c3698b2fc38c01459ce9590954acb2b306da06a5decc04b0",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v26.12.1",
+        "asset": "Trezor-Suite-26.12.1-win-x64.exe",
+        "kind": "exe",
+        "sizeMB": 172.6,
+        "electronVersion": "44.11.2",
+        "grade": "D",
+        "sha256": "15cbfff83c475a3aa0641295abf8171995335e344a3ff2bf3d79ce12662ab745",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "usebruno/bruno",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v4.4.0",
+        "electronVersion": "43.8.4",
+        "grade": "F",
+        "sha256": "5d9e05b4fd2c4ecfbf24fc4280622d4c3a17db22c5ab709eea8ab13db46cf2a0",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v4.4.0",
+        "electronVersion": "43.8.4",
+        "grade": "F",
+        "sha256": "4538a0415f12f5fc2c5588ce9faf08ce6ce0288bd81c91e39cad831d5cd0f324",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v4.4.0",
+        "asset": "bruno_4.4.0_x64_win.zip",
+        "kind": "zip",
+        "sizeMB": 214.6,
+        "electronVersion": "43.8.4",
+        "grade": "F",
+        "sha256": "6a81d51c8fe9f3d2bbb63febff95d93871b48b2340d0f73c65f162522a522821",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "Vencord/Vesktop",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v1.7.3",
+        "electronVersion": "45.8.2",
+        "grade": "B",
+        "sha256": "10f644c5c2a1ee2532d0b6ddfdeadaaabf4f7c53936876e07c56f4ed22329dbc",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "DISABLED"
+        }
+      },
+      "macos": {
+        "tag": "v1.7.3",
+        "electronVersion": "45.8.2",
+        "grade": "B",
+        "sha256": "7ce56dd881ed5aa316acd2469b828945f8be613a75d6920e64ada7a021b92a1b",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "DISABLED"
+        }
+      },
+      "windows": {
+        "tag": "v1.7.3",
+        "asset": "Vesktop-1.7.3-win.zip",
+        "kind": "zip",
+        "sizeMB": 154.5,
+        "electronVersion": "45.8.2",
+        "grade": "B",
+        "sha256": "d1113378b0788b383afb1b213982f0e7ff8b866c47651d34f6e235a9046e3223",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "DISABLED"
+        }
+      }
+    },
+    {
+      "repo": "vercel/hyper",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v3.4.1",
+        "electronVersion": "20.3.6",
+        "grade": "F",
+        "sha256": "8c4cd9e8c58568d5c14bc080cdf9ffb9f30fa5672e6bd1e1045cdeb563251f56",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "macos": {
+        "tag": "v3.4.1",
+        "electronVersion": "20.3.6",
+        "grade": "F",
+        "sha256": "aa6ab73fdc60f60d428eb0247b270f958e58709249077b5102c7ab24aff19683",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      },
+      "windows": {
+        "tag": "v3.4.1",
+        "asset": "Hyper-Setup-3.4.1.exe",
+        "kind": "exe",
+        "sizeMB": 73.8,
+        "electronVersion": "20.3.6",
+        "grade": "F",
+        "sha256": "917fb88da238d3e2cbca9173a2ba1c9b4d298e94b283b480489e327051ee7b4f",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "N/A"
+        }
+      }
+    },
+    {
+      "repo": "viarotel-org/escrcpy",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [],
+      "linux": {
+        "tag": "v3.3.1",
+        "electronVersion": "42.1.0",
+        "grade": "F",
+        "sha256": "218ea7d8961d2823c6dc36ac7445af7bed72e129333e4241c38dd2027d904a0a",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "v3.3.1",
+        "electronVersion": "42.1.0",
+        "grade": "F",
+        "sha256": "db03e817f64cbb92c54122b0decebb22e38deb2a076972b5ababbe6ab0679e78",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "v3.3.1",
+        "asset": "Escrcpy-3.3.1-win-x64.zip",
+        "kind": "zip",
+        "sizeMB": 170.1,
+        "electronVersion": "42.1.0",
+        "grade": "F",
+        "sha256": "e825299d5b6ac1f864c96baac4c9af72c05b5c93e5d9ac3adb051bf5d8655fa2",
+        "fuses": {
+          "RunAsNode": "ENABLED",
+          "EnableNodeOptionsEnvironmentVariable": "ENABLED",
+          "EnableNodeCliInspectArguments": "ENABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "DISABLED",
+          "EnableCookieEncryption": "DISABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
+    },
+    {
+      "repo": "bitwarden/clients",
+      "sameTagAcrossAll3": true,
+      "divergentFuses": [
+        "EnableEmbeddedAsarIntegrityValidation"
+      ],
+      "linux": {
+        "tag": "desktop-v2026.11.2",
+        "electronVersion": "45.4.1",
+        "grade": "B",
+        "sha256": "5fa48713d33cf6e7f70c278db67a0db05b07b8c46d80220a546841dffb39f519",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "DISABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "macos": {
+        "tag": "desktop-v2026.11.2",
+        "electronVersion": "45.4.1",
+        "grade": "A+",
+        "sha256": "0c0aa5435fdf15431bf1c9ec1b865b66592563ff6c9fb6ac72a5e7b63f9fe8d9",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      },
+      "windows": {
+        "tag": "desktop-v2026.11.2",
+        "asset": "oss-bitwarden-2026.11.2-x64.nsis.7z",
+        "kind": "7z",
+        "sizeMB": 151.7,
+        "electronVersion": "45.4.1",
+        "grade": "A+",
+        "sha256": "e0f82ebd87ca41569ffe697fdfc477fc6f6ec8a3b6f44cbb0a2a9b13a14dae85",
+        "fuses": {
+          "RunAsNode": "DISABLED",
+          "EnableNodeOptionsEnvironmentVariable": "DISABLED",
+          "EnableNodeCliInspectArguments": "DISABLED",
+          "EnableEmbeddedAsarIntegrityValidation": "ENABLED",
+          "OnlyLoadAppFromAsar": "ENABLED",
+          "EnableCookieEncryption": "ENABLED",
+          "GrantFileProtocolExtraPrivileges": "ENABLED"
+        }
+      }
     }
   ],
-  "skipped": []
+  "skipped": [
+    {
+      "repo": "ganeshrvel/openmtp",
+      "reason": "no matching Linux .deb/.AppImage asset"
+    },
+    {
+      "repo": "wulkano/kap",
+      "reason": "no matching Linux .deb/.AppImage asset"
+    }
+  ]
 }

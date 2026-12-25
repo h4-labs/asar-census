@@ -18,18 +18,92 @@ import os
 import subprocess
 import sys
 import tempfile
+import urllib.parse
 import urllib.request
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_scorecard_site import FUSE_KEYS, fuse_grade  # noqa: E402
+from run_scorecard import find_squashfs_offset  # noqa: E402
 
 PARITY_KEYS = FUSE_KEYS[:6]  # RunAsNode..EnableCookieEncryption
 
 
+def discover_linux_asset(repo: str, want_tag: str = "") -> dict | None:
+    try:
+        enc_tag = urllib.parse.quote(want_tag, safe="") if want_tag else ""
+        endpoint = f"repos/{repo}/releases/tags/{enc_tag}" if enc_tag else f"repos/{repo}/releases/latest"
+        raw = subprocess.check_output(
+            ["gh", "api", endpoint],
+            stdin=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        rel = json.loads(raw)
+    except Exception:
+        return None
+    debs, appimgs = [], []
+    for a in rel.get("assets") or []:
+        nm = a.get("name") or ""
+        low = nm.lower()
+        sz = int(a.get("size") or 0)
+        if sz < 30_000_000 or sz > 420_000_000:
+            continue
+        if any(b in low for b in ("blockmap", "debug", "symbol", "arm64", "aarch64", "armhf", "ia32", "armv7", "updater")):
+            continue
+        if any(k in low for k in ("mac", "darwin", "win", "exe")):
+            continue
+        if low.endswith(".deb"):
+            debs.append((sz, nm, a.get("browser_download_url")))
+        elif low.endswith(".appimage"):
+            appimgs.append((sz, nm, a.get("browser_download_url")))
+    if debs:
+        debs.sort()
+        sz, nm, url = debs[0]
+        kind = "deb"
+    elif appimgs:
+        appimgs.sort()
+        sz, nm, url = appimgs[0]
+        kind = "appimage"
+    else:
+        return None
+    return {
+        "repo": repo,
+        "tag": rel.get("tag_name") or "",
+        "asset": nm,
+        "kind": kind,
+        "sizeMB": round(sz / 1e6, 1),
+        "url": url,
+    }
+
+
+def extract_linux_archive(arc: str, ext: str, kind: str) -> None:
+    if kind == "deb":
+        subprocess.run(
+            ["dpkg-deb", "-x", arc, ext],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+            check=True,
+        )
+    else:
+        off = find_squashfs_offset(arc)
+        if off <= 0:
+            raise RuntimeError("no valid SquashFS v4.0 superblock in AppImage")
+        out_dir = os.path.join(ext, "sqfs")
+        subprocess.run(
+            ["unsquashfs", "-no-xattrs", "-f", "-o", str(off), "-d", out_dir, arc],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+            check=True,
+        )
+
+
 def discover_windows_asset(repo: str, want_tag: str = "") -> dict | None:
     try:
-        endpoint = f"repos/{repo}/releases/tags/{want_tag}" if want_tag else f"repos/{repo}/releases/latest"
+        enc_tag = urllib.parse.quote(want_tag, safe="") if want_tag else ""
+        endpoint = f"repos/{repo}/releases/tags/{enc_tag}" if enc_tag else f"repos/{repo}/releases/latest"
         raw = subprocess.check_output(
             ["gh", "api", endpoint],
             stdin=subprocess.DEVNULL,
@@ -178,7 +252,13 @@ def write_parity_md(payload: dict, out_md: str) -> None:
             f"{tri('EnableEmbeddedAsarIntegrityValidation')} | {tri('OnlyLoadAppFromAsar')} | {tri('RunAsNode')} | {divs} |"
         )
     if diff_rows:
-        lines.extend(["", "## Notable Cross-OS Divergences", ""])
+        lines.extend([
+            "",
+            "## Notable Cross-OS Divergences",
+            "",
+            "> **Technical nuance:** Electron enforces `EnableEmbeddedAsarIntegrityValidation` at launch on macOS and Windows, not Linux. Disabling it only on Linux while keeping `OnlyLoadAppFromAsar=ENABLED` on all three OSes (as `bitwarden/clients` does) matches platform support; leaving it disabled on Windows (`mattermost/desktop`) or leaving `OnlyLoadAppFromAsar=DISABLED` on Linux (`trezor/trezor-suite`) represents an actual enforcement gap.",
+            "",
+        ])
         for r in sorted(diff_rows, key=lambda x: x["repo"].lower()):
             lines.append(
                 f"- **`{r['repo']}`** ({', '.join(f'`{d}`' for d in r['divergentFuses'])}): "
@@ -216,6 +296,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--bin", default="")
     ap.add_argument("--rebuild-md-only", action="store_true")
+    ap.add_argument("--merge-existing", action="store_true")
+    ap.add_argument("--include-missing-linux", action="store_true")
     ap.add_argument("--scorecard", default="docs/electron_scorecard_2026-12-23.json")
     ap.add_argument("--macos-json", default="docs/macos_integrity_2026-12.json")
     ap.add_argument("--out-json", default="docs/parity_3os_2026-12.json")
@@ -235,19 +317,64 @@ def main() -> int:
     mac = json.load(open(args.macos_json, "r", encoding="utf-8"))
     mac_by_repo = {r["repo"].lower(): r for r in mac.get("results") or []}
 
-    both = sorted(set(linux_by_repo) & set(mac_by_repo))
-    print(f"Auditing Windows PE builds for {len(both)} Linux+macOS apps...", flush=True)
-
     results = []
     skipped = []
-    for idx, key in enumerate(both, 1):
-        lr, mr = linux_by_repo[key], mac_by_repo[key]
+    existing_set = set()
+    if args.merge_existing and os.path.isfile(args.out_json):
+        old = json.load(open(args.out_json, "r", encoding="utf-8"))
+        results = list(old.get("results") or [])
+        skipped = list(old.get("skipped") or [])
+        existing_set = {r["repo"].lower() for r in results}
+
+    if args.include_missing_linux:
+        candidates = sorted(k for k in mac_by_repo if k not in existing_set)
+    else:
+        candidates = sorted(k for k in (set(linux_by_repo) & set(mac_by_repo)) if k not in existing_set)
+    print(f"Auditing 3-OS parity for {len(candidates)} app(s)...", flush=True)
+
+    for idx, key in enumerate(candidates, 1):
+        mr = mac_by_repo[key]
         repo = mr["repo"]
+        lr = linux_by_repo.get(key)
+        if lr is None:
+            lmeta = discover_linux_asset(repo, mr.get("tag") or "")
+            if not lmeta:
+                skipped.append({"repo": repo, "reason": "no matching Linux .deb/.AppImage asset"})
+                continue
+            print(f"[{idx}/{len(candidates)}] {repo} Linux {lmeta['tag']} ({lmeta['kind']}: {lmeta['asset']}, {lmeta['sizeMB']} MB)...", flush=True)
+            with tempfile.TemporaryDirectory(prefix="asar_lin_") as ltmp:
+                larc = os.path.join(ltmp, lmeta["asset"])
+                lext = os.path.join(ltmp, "ext")
+                os.makedirs(lext, exist_ok=True)
+                try:
+                    lsha = download_sha256(lmeta["url"], larc)
+                    extract_linux_archive(larc, lext, lmeta["kind"])
+                    os.remove(larc)
+                    lproc = subprocess.run([args.bin, "scan", "--format", "json", lext], capture_output=True, text=True, timeout=180)
+                    if not lproc.stdout.strip():
+                        skipped.append({"repo": repo, "reason": "empty Linux asar-census stdout"})
+                        continue
+                    lscan = json.loads(lproc.stdout)
+                    lfobj = lscan.get("fuses") or {}
+                    if not lfobj.get("found"):
+                        skipped.append({"repo": repo, "reason": "no Linux Electron fuse wire decoded"})
+                        continue
+                    lr = {
+                        "tag": lmeta["tag"],
+                        "electronVersion": lfobj.get("electronVersion") or "",
+                        "sha256": lsha,
+                        "fuses": lfobj.get("byName") or {},
+                    }
+                except Exception as exc:
+                    skipped.append({"repo": repo, "reason": f"linux: {str(exc)[:140]}"})
+                    print(f"  SKIP {repo} (linux): {exc}", flush=True)
+                    continue
+
         meta = discover_windows_asset(repo, mr.get("tag") or "")
         if not meta:
             skipped.append({"repo": repo, "reason": "no matching Windows .zip/.exe asset"})
             continue
-        print(f"[{idx}/{len(both)}] {repo} {meta['tag']} ({meta['kind']}: {meta['asset']}, {meta['sizeMB']} MB)...", flush=True)
+        print(f"[{idx}/{len(candidates)}] {repo} Win {meta['tag']} ({meta['kind']}: {meta['asset']}, {meta['sizeMB']} MB)...", flush=True)
         with tempfile.TemporaryDirectory(prefix="asar_win_") as tmp:
             arc = os.path.join(tmp, meta["asset"])
             ext = os.path.join(tmp, "ext")
