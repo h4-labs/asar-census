@@ -1,8 +1,25 @@
 package audit
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 )
+
+func TestCheckMacOSInfoPlistIntegrity_DefaultAppAsarDistinguished(t *testing.T) {
+	dir := t.TempDir()
+	plist := filepath.Join(dir, "Info.plist")
+	xml := `<plist><dict><key>ElectronAsarIntegrity</key><dict><key>Resources/default_app.asar</key><dict><key>algorithm</key><string>SHA256</string><key>hash</key><string>` + strings.Repeat("e", 64) + `</string></dict></dict></dict></plist>`
+	if err := os.WriteFile(plist, []byte(xml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rep := &AppReport{AsarHdrSHA256: strings.Repeat("a", 64)}
+	checkMacOSInfoPlistIntegrity(rep, []string{plist})
+	if len(rep.Findings) != 1 || rep.Findings[0].Severity != "HIGH" || !strings.Contains(rep.Findings[0].Title, "default_app.asar") && !strings.Contains(rep.Findings[0].Title, "Resources/app.asar") {
+		t.Fatalf("expected HIGH missing Resources/app.asar finding (not CRITICAL mismatch), got %+v", rep.Findings)
+	}
+}
 
 func TestHasUnsafeContextBridgeExpose_NestedArrowFunction(t *testing.T) {
 	nested := []byte(`contextBridge.exposeInMainWorld('api', { send: (ch, data) => ipcRenderer.send(ch, data) });`)

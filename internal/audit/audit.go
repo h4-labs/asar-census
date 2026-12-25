@@ -636,8 +636,26 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 		return
 	}
 	sub := txt[idx:]
-	if len(sub) > 1024 {
-		sub = sub[:1024]
+	if len(sub) > 2048 {
+		sub = sub[:2048]
+	}
+	if appIdx := strings.Index(sub, "Resources/app.asar"); appIdx >= 0 {
+		sub = sub[appIdx:]
+		if endDict := strings.Index(sub, "</dict>"); endDict > 0 {
+			sub = sub[:endDict]
+		}
+	} else if strings.Contains(sub, "default_app.asar") {
+		rep.add(Finding{
+			RuleID:      "ASAR-009",
+			CWE:         "CWE-345",
+			Severity:    "HIGH",
+			Target:      p,
+			Location:    p,
+			Title:       "Missing Resources/app.asar Entry in macOS ElectronAsarIntegrity",
+			Detail:      "EnableEmbeddedAsarIntegrityValidation is ENABLED, but Info.plist only lists Resources/default_app.asar instead of Resources/app.asar",
+			Remediation: "Populate ElectronAsarIntegrity.Resources/app.asar with the packaged app.asar header SHA-256 during signing.",
+		})
+		return
 	}
 	hashes := reHex64.FindAllString(sub, -1)
 	if len(hashes) == 0 {
