@@ -1,6 +1,7 @@
 package audit
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -617,6 +618,10 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 	if err != nil {
 		return
 	}
+	if bytes.HasPrefix(b, []byte("bplist00")) {
+		// Binary plists lack XML <dict> delimiters; defer full bplist decoding rather than emitting heuristic mismatches.
+		return
+	}
 	txt := string(b)
 	idx := strings.Index(txt, "ElectronAsarIntegrity")
 	if idx < 0 {
@@ -636,8 +641,8 @@ func checkMacOSInfoPlistIntegrity(rep *AppReport, plistPaths []string) {
 		return
 	}
 	sub := txt[idx:]
-	if len(sub) > 2048 {
-		sub = sub[:2048]
+	if len(sub) > 8192 {
+		sub = sub[:8192]
 	}
 	if appIdx := strings.Index(sub, "Resources/app.asar"); appIdx >= 0 {
 		sub = sub[appIdx:]

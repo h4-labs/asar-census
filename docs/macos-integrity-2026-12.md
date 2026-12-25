@@ -52,8 +52,8 @@ Offline audit of **29 official macOS `.zip` release bundles** executed on **`202
 
 ## Notes
 
-- **`mattermost/desktop v6.4.3`** disables `EnableEmbeddedAsarIntegrityValidation` on Linux yet **enables** it (with `OnlyLoadAppFromAsar=ENABLED` and a matching `Info.plist` SHA-256 hash) on macOS — demonstrating why Linux-only Electron audits undercount macOS-enforced hardening.
-- **`mongodb-js/compass v1.55.0`** ships `ElectronAsarIntegrity` containing only Electron's stock `Resources/default_app.asar` entry rather than `Resources/app.asar` (`EnableEmbeddedAsarIntegrityValidation=DISABLED`, so macOS does not enforce it at launch).
+- **`mattermost/desktop v6.4.3`** differs between Linux and macOS (`EnableEmbeddedAsarIntegrityValidation`): macOS sets `EnableEmbeddedAsarIntegrityValidation=ENABLED`, `OnlyLoadAppFromAsar=ENABLED` (grade `A+`). Linux-only Electron audits undercount macOS-enforced hardening.
+- **`mongodb-js/compass v1.55.0`** ships `ElectronAsarIntegrity` containing only `Resources/default_app.asar` rather than `Resources/app.asar` (`EnableEmbeddedAsarIntegrityValidation=DISABLED`).
 - **`VSCodium/vscodium 1.143.17232`** ships an unpacked `Resources/app/` tree rather than `app.asar` (`Hash Match: —`).
 
 ## Reproduce

@@ -178,13 +178,123 @@ def inspect_plist(app_dir: str) -> dict:
     }
 
 
+def write_macos_md(payload: dict, out_md: str) -> None:
+    results = payload.get("results") or []
+    n = len(results)
+    cve_n = sum(1 for r in results if r["cve202670597Affected"])
+    asar_int_app = [r for r in results if r["fuses"]["EnableEmbeddedAsarIntegrityValidation"] in ("ENABLED", "DISABLED")]
+    asar_int_on = [r for r in asar_int_app if r["fuses"]["EnableEmbeddedAsarIntegrityValidation"] == "ENABLED"]
+    only_asar_app = [r for r in results if r["fuses"]["OnlyLoadAppFromAsar"] in ("ENABLED", "DISABLED")]
+    only_asar_on = [r for r in only_asar_app if r["fuses"]["OnlyLoadAppFromAsar"] == "ENABLED"]
+    rn_on = sum(1 for r in results if r["fuses"]["RunAsNode"] == "ENABLED")
+    plist_has = sum(1 for r in asar_int_on if r["plist"].get("hasKey") and r["plist"].get("entryKey", "Resources/app.asar") == "Resources/app.asar")
+    plist_match = sum(1 for r in asar_int_on if r["plistHashMatchesAsar"] is True)
+    plist_mismatch = [r["repo"] for r in asar_int_on if r["plistHashMatchesAsar"] is False]
+    bplist_n = sum(1 for r in results if r["plist"].get("format") == "bplist")
+    diffs = [r for r in results if r["linuxFuseDiff"]]
+    a_plus = sum(1 for r in results if r["grade"] == "A+")
+
+    def pct(a: int, b: int) -> str:
+        return f"{(100.0*a/b):.1f}%" if b else "0.0%"
+
+    lines = [
+        f"# macOS Electron Mach-O Fuse, `CVE-2026-70597` & `Info.plist` Integrity Audit ({n} Apps)",
+        "",
+        f"Offline audit of **{n} official macOS `.zip` release bundles** executed on **`{payload['generatedAt'][:10]}`** with `asar-census` and Python `plistlib` (zero downloaded binaries executed; every archive SHA-256 hashed and deleted immediately after scanning). This dataset directly evaluates macOS-enforced Electron Fuse v1 settings and `Contents/Info.plist` `ElectronAsarIntegrity` SHA-256 header digests.",
+        "",
+        "## Aggregate Findings",
+        "",
+        "| Check | Count / Applicable | Share |",
+        "|---|---:|---:|",
+        f"| `RunAsNode` **ENABLED** | {rn_on} / {n} | {pct(rn_on, n)} |",
+        f"| `EnableEmbeddedAsarIntegrityValidation` **ENABLED** | {len(asar_int_on)} / {len(asar_int_app)} | {pct(len(asar_int_on), len(asar_int_app))} |",
+        f"| `OnlyLoadAppFromAsar` **ENABLED** | {len(only_asar_on)} / {len(only_asar_app)} | {pct(len(only_asar_on), len(only_asar_app))} |",
+        f"| Electron `< 39.8.8 / 40.9.0 / 41.2.1` (**`CVE-2026-70597` affected**) | {cve_n} / {n} | {pct(cve_n, n)} |",
+        f"| `Info.plist` uses binary `bplist00` format | {bplist_n} / {n} | {pct(bplist_n, n)} |",
+        f"| `Info.plist` has `ElectronAsarIntegrity` (among integrity-enabled apps) | {plist_has} / {len(asar_int_on)} | {pct(plist_has, len(asar_int_on))} |",
+        f"| `ElectronAsarIntegrity` hash matches `app.asar` header SHA-256 | {plist_match} / {len(asar_int_on)} | {pct(plist_match, len(asar_int_on))} |",
+        f"| macOS vs Linux Fuse v1 mismatch (when Linux build also audited) | {len(diffs)} | — |",
+        f"| Grade `A+` (exec/debug off + ASAR integrity + cookie enc + patched Electron) | {a_plus} / {n} | {pct(a_plus, n)} |",
+        "",
+        "## Per-App macOS Matrix",
+        "",
+        "| Repository | Grade | Electron | `CVE-2026-70597` | `RunAsNode` | `AsarInt` | `OnlyAsar` | `Info.plist` | Hash Match | `ASAR-009` | Linux Parity Diff |",
+        "|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for r in sorted(results, key=lambda x: x["repo"].lower()):
+        pinfo = r["plist"]
+        ek = str(pinfo.get("entryKey") or "")
+        if not pinfo.get("hasKey"):
+            pl_lbl = "no-key"
+        elif ek == "Resources/app.asar" or not ek:
+            pl_lbl = "key"
+        else:
+            short_ek = ek.replace("Resources/", "")
+            pl_lbl = f"`{short_ek}` only"
+        pl = f"`{pinfo.get('format','?')}` ({pl_lbl})"
+        hm = "YES" if r["plistHashMatchesAsar"] is True else ("NO" if r["plistHashMatchesAsar"] is False else "—")
+        cve_s = "**YES**" if r["cve202670597Affected"] else "no"
+        ld = f"`{r['linuxFuseDiff']}`" if r["linuxFuseDiff"] else "—"
+        lines.append(
+            f"| [`{r['repo']}`](https://github.com/{r['repo']}) | **`{r['grade']}`** | `{r['electronVersion']}` | {cve_s} "
+            f"| {r['fuses']['RunAsNode']} | {r['fuses']['EnableEmbeddedAsarIntegrityValidation']} | {r['fuses']['OnlyLoadAppFromAsar']} "
+            f"| {pl} | {hm} | {len(r['asar009'])} | {ld} |"
+        )
+    if plist_mismatch:
+        lines.extend(["", f"**Mismatched `ElectronAsarIntegrity` hashes:** {', '.join(f'`{x}`' for x in plist_mismatch)}"])
+
+    notes = []
+    for r in sorted(results, key=lambda x: x["repo"].lower()):
+        if r.get("linuxFuseDiff"):
+            notes.append(
+                f"- **`{r['repo']} {r['tag']}`** differs between Linux and macOS (`{r['linuxFuseDiff']}`): macOS sets "
+                f"`EnableEmbeddedAsarIntegrityValidation={r['fuses']['EnableEmbeddedAsarIntegrityValidation']}`, "
+                f"`OnlyLoadAppFromAsar={r['fuses']['OnlyLoadAppFromAsar']}` (grade `{r['grade']}`). "
+                "Linux-only Electron audits undercount macOS-enforced hardening."
+            )
+        ek = str((r.get("plist") or {}).get("entryKey") or "")
+        if ek and ek != "Resources/app.asar":
+            notes.append(
+                f"- **`{r['repo']} {r['tag']}`** ships `ElectronAsarIntegrity` containing only `{ek}` rather than `Resources/app.asar` "
+                f"(`EnableEmbeddedAsarIntegrityValidation={r['fuses']['EnableEmbeddedAsarIntegrityValidation']}`)."
+            )
+        if not r.get("asarHeaderSha256") and r.get("plistHashMatchesAsar") is None:
+            notes.append(
+                f"- **`{r['repo']} {r['tag']}`** ships an unpacked `Resources/app/` tree rather than `app.asar` (`Hash Match: —`)."
+            )
+    if notes:
+        lines.extend(["", "## Notes", "", *notes])
+
+    lines.extend([
+        "",
+        "## Reproduce",
+        "",
+        "```bash",
+        "go build -o /tmp/asar-census ./cmd/asar-census",
+        "python3 scripts/audit_macos_integrity.py --bin /tmp/asar-census",
+        "```",
+        "",
+    ])
+    with open(out_md, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bin", required=True)
+    ap.add_argument("--bin", default="")
+    ap.add_argument("--rebuild-md-only", action="store_true")
     ap.add_argument("--out-json", default="docs/macos_integrity_2026-12.json")
     ap.add_argument("--out-md", default="docs/macos-integrity-2026-12.md")
     ap.add_argument("--scorecard", default="docs/electron_scorecard_2026-12-23.json")
     args = ap.parse_args()
+
+    if args.rebuild_md_only:
+        payload = json.load(open(args.out_json, "r", encoding="utf-8"))
+        write_macos_md(payload, args.out_md)
+        print(f"rebuilt {args.out_md} from {args.out_json} ({len(payload.get('results') or [])} apps)")
+        return 0
+    if not args.bin:
+        ap.error("--bin is required unless --rebuild-md-only is set")
 
     linux_ref = {}
     if os.path.isfile(args.scorecard):
@@ -300,72 +410,7 @@ def main() -> int:
         json.dump(payload, fh, indent=2)
         fh.write("\n")
 
-    # Generate sober Markdown report
-    n = len(results)
-    cve_n = sum(1 for r in results if r["cve202670597Affected"])
-    asar_int_app = [r for r in results if r["fuses"]["EnableEmbeddedAsarIntegrityValidation"] in ("ENABLED", "DISABLED")]
-    asar_int_on = [r for r in asar_int_app if r["fuses"]["EnableEmbeddedAsarIntegrityValidation"] == "ENABLED"]
-    only_asar_app = [r for r in results if r["fuses"]["OnlyLoadAppFromAsar"] in ("ENABLED", "DISABLED")]
-    only_asar_on = [r for r in only_asar_app if r["fuses"]["OnlyLoadAppFromAsar"] == "ENABLED"]
-    rn_on = sum(1 for r in results if r["fuses"]["RunAsNode"] == "ENABLED")
-    plist_has = sum(1 for r in asar_int_on if r["plist"].get("hasKey"))
-    plist_match = sum(1 for r in asar_int_on if r["plistHashMatchesAsar"] is True)
-    plist_mismatch = [r["repo"] for r in asar_int_on if r["plistHashMatchesAsar"] is False]
-    bplist_n = sum(1 for r in results if r["plist"].get("format") == "bplist")
-    diffs = [r for r in results if r["linuxFuseDiff"]]
-    a_plus = sum(1 for r in results if r["grade"] == "A+")
-
-    def pct(a: int, b: int) -> str:
-        return f"{(100.0*a/b):.1f}%" if b else "0.0%"
-
-    lines = [
-        f"# macOS Electron Mach-O Fuse, `CVE-2026-70597` & `Info.plist` Integrity Audit ({n} Apps)",
-        "",
-        f"Offline audit of **{n} official macOS `.zip` release bundles** executed on **`{payload['generatedAt'][:10]}`** with `asar-census` and Python `plistlib` (zero downloaded binaries executed; every archive SHA-256 hashed and deleted immediately after scanning). This dataset directly evaluates macOS-enforced Electron Fuse v1 settings and `Contents/Info.plist` `ElectronAsarIntegrity` SHA-256 header digests.",
-        "",
-        "## Aggregate Findings",
-        "",
-        "| Check | Count / Applicable | Share |",
-        "|---|---:|---:|",
-        f"| `RunAsNode` **ENABLED** | {rn_on} / {n} | {pct(rn_on, n)} |",
-        f"| `EnableEmbeddedAsarIntegrityValidation` **ENABLED** | {len(asar_int_on)} / {len(asar_int_app)} | {pct(len(asar_int_on), len(asar_int_app))} |",
-        f"| `OnlyLoadAppFromAsar` **ENABLED** | {len(only_asar_on)} / {len(only_asar_app)} | {pct(len(only_asar_on), len(only_asar_app))} |",
-        f"| Electron `< 39.8.8 / 40.9.0 / 41.2.1` (**`CVE-2026-70597` affected**) | {cve_n} / {n} | {pct(cve_n, n)} |",
-        f"| `Info.plist` uses binary `bplist00` format | {bplist_n} / {n} | {pct(bplist_n, n)} |",
-        f"| `Info.plist` has `ElectronAsarIntegrity` (among integrity-enabled apps) | {plist_has} / {len(asar_int_on)} | {pct(plist_has, len(asar_int_on))} |",
-        f"| `ElectronAsarIntegrity` hash matches `app.asar` header SHA-256 | {plist_match} / {len(asar_int_on)} | {pct(plist_match, len(asar_int_on))} |",
-        f"| macOS vs Linux Fuse v1 mismatch (when Linux build also audited) | {len(diffs)} | — |",
-        f"| Grade `A+` (exec/debug off + ASAR integrity + cookie enc + patched Electron) | {a_plus} / {n} | {pct(a_plus, n)} |",
-        "",
-        "## Per-App macOS Matrix",
-        "",
-        "| Repository | Grade | Electron | `CVE-2026-70597` | `RunAsNode` | `AsarInt` | `OnlyAsar` | `Info.plist` | Hash Match | `ASAR-009` | Linux Parity Diff |",
-        "|---|---|---|---|---|---|---|---|---|---|---|",
-    ]
-    for r in sorted(results, key=lambda x: x["repo"].lower()):
-        pl = f"`{r['plist'].get('format','?')}` ({'key' if r['plist'].get('hasKey') else 'no-key'})"
-        hm = "YES" if r["plistHashMatchesAsar"] is True else ("NO" if r["plistHashMatchesAsar"] is False else "—")
-        cve_s = "**YES**" if r["cve202670597Affected"] else "no"
-        ld = f"`{r['linuxFuseDiff']}`" if r["linuxFuseDiff"] else "—"
-        lines.append(
-            f"| [`{r['repo']}`](https://github.com/{r['repo']}) | **`{r['grade']}`** | `{r['electronVersion']}` | {cve_s} "
-            f"| {r['fuses']['RunAsNode']} | {r['fuses']['EnableEmbeddedAsarIntegrityValidation']} | {r['fuses']['OnlyLoadAppFromAsar']} "
-            f"| {pl} | {hm} | {len(r['asar009'])} | {ld} |"
-        )
-    if plist_mismatch:
-        lines.extend(["", f"**Mismatched `ElectronAsarIntegrity` hashes:** {', '.join(f'`{x}`' for x in plist_mismatch)}"])
-    lines.extend([
-        "",
-        "## Reproduce",
-        "",
-        "```bash",
-        "go build -o /tmp/asar-census ./cmd/asar-census",
-        "python3 scripts/audit_macos_integrity.py --bin /tmp/asar-census",
-        "```",
-        "",
-    ])
-    with open(args.out_md, "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines))
+    write_macos_md(payload, args.out_md)
     print(f"\nDONE: audited {n} macOS Electron bundles -> {args.out_json} and {args.out_md}")
     return 0
 

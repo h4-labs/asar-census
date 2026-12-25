@@ -120,7 +120,7 @@ def build_csv(results: list[dict], out_csv: str) -> None:
             w.writerow(row)
 
 
-def build_html(scorecard: dict, out_html: str) -> None:
+def build_html(scorecard: dict, out_html: str, mac_audit: dict | None = None) -> None:
     # Strip raw ASAR-* heuristic counts from the public visual matrix (raw JSON link preserves them).
     slim_rows = []
     for r in scorecard.get("results", []):
@@ -142,10 +142,30 @@ def build_html(scorecard: dict, out_html: str) -> None:
             "cveMac": precedes_cve_2026_70597(ver) and r.get("platform") == "macos",
             "asarFiles": r.get("asarFiles", 0),
         })
+    mac_rows = []
+    for r in (mac_audit or {}).get("results") or []:
+        pl = r.get("plist") or {}
+        ek = str(pl.get("entryKey") or "")
+        mac_rows.append({
+            "repo": r.get("repo", ""),
+            "tag": r.get("tag", ""),
+            "electronVersion": r.get("electronVersion", ""),
+            "grade": r.get("grade", "?"),
+            "cve": bool(r.get("cve202670597Affected")),
+            "asarInt": (r.get("fuses") or {}).get("EnableEmbeddedAsarIntegrityValidation", "N/A"),
+            "onlyAsar": (r.get("fuses") or {}).get("OnlyLoadAppFromAsar", "N/A"),
+            "plistFmt": pl.get("format", "?"),
+            "entryKey": ek,
+            "hasKey": bool(pl.get("hasKey")),
+            "hashMatch": r.get("plistHashMatchesAsar"),
+            "linuxDiff": r.get("linuxFuseDiff", ""),
+        })
     embedded = json.dumps({
         "generatedAt": scorecard.get("generatedAt", ""),
         "appsAudited": len(slim_rows),
         "rows": slim_rows,
+        "macGeneratedAt": (mac_audit or {}).get("generatedAt", ""),
+        "macRows": mac_rows,
     }).replace("</", "<\\/")
 
     html = """<!doctype html>
@@ -222,6 +242,8 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <div class="links">
     <a href="electron_scorecard_2026-12-23.json">Raw JSON</a>
     <a href="electron_scorecard_2026-12-23.csv">CSV</a>
+    <a href="macos_integrity_2026-12.json">macOS Integrity JSON</a>
+    <a href="https://github.com/h4-labs/asar-census/blob/main/docs/macos-integrity-2026-12.md">macOS Audit</a>
     <a href="https://github.com/h4-labs/asar-census">GitHub</a>
   </div>
 </header>
@@ -272,6 +294,30 @@ footer{margin-top:20px;color:var(--muted);font-size:12px;line-height:1.6}
   <tbody id="tbody"></tbody>
 </table>
 </div>
+
+<section id="macos-integrity" style="margin-top:28px">
+  <h2 style="font-size:17px;margin:0 0 6px">macOS <code>Info.plist</code> <code>ElectronAsarIntegrity</code> Audit</h2>
+  <p class="sub" id="mac-meta" style="margin-bottom:10px">Dedicated macOS .zip pass verifying Contents/Info.plist hashes against packaged app.asar headers.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Repository</th>
+          <th>Grade</th>
+          <th>Release</th>
+          <th>Electron</th>
+          <th>CVE-2026-70597</th>
+          <th>AsarInt</th>
+          <th>OnlyAsar</th>
+          <th>Info.plist</th>
+          <th>Hash Match</th>
+          <th>Linux Parity Diff</th>
+        </tr>
+      </thead>
+      <tbody id="mac-tbody"></tbody>
+    </table>
+  </div>
+</section>
 
 <footer>
   <strong>Methodology:</strong> Official public GitHub Release archives (.tar.gz, .zip, .deb, Type-2 AppImage) were hashed with SHA-256, scanned statically for the Electron Fuse v1 sentinel (<code>dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX</code>), and immediately deleted. No binaries were executed. <code>VSCodium</code> intentionally keeps <code>RunAsNode</code> enabled for its extension host. Older Electron 12–27 builds predate later Fuse v1 slots (<code>N/A</code>). Static <code>ASAR-*</code> heuristic counts remain in the raw JSON only because minified bundles require manual review.
@@ -463,8 +509,46 @@ document.querySelectorAll("th[data-sort]").forEach(th => {
     renderTable();
   });
 });
+function renderMacTable(){
+  const mrows = (DATA.macRows || []).slice().sort((a, b) => a.repo.localeCompare(b.repo));
+  const sec = document.getElementById("macos-integrity");
+  if (!mrows.length) {
+    if (sec) sec.style.display = "none";
+    return;
+  }
+  const intApp = mrows.filter(r => r.asarInt === "ENABLED" || r.asarInt === "DISABLED").length;
+  const intOn = mrows.filter(r => r.asarInt === "ENABLED").length;
+  const matchOn = mrows.filter(r => r.asarInt === "ENABLED" && r.hashMatch === true).length;
+  const cveOn = mrows.filter(r => r.cve).length;
+  const diffs = mrows.filter(r => r.linuxDiff).length;
+  document.getElementById("mac-meta").textContent =
+    "Generated " + DATA.macGeneratedAt + " · " + mrows.length + " macOS .zip bundles · " +
+    intOn + "/" + intApp + " ASAR Integrity ON (" + matchOn + "/" + intOn + " matching SHA-256) · " +
+    cveOn + "/" + mrows.length + " < CVE-2026-70597 fix · " + diffs + " Linux/macOS Fuse v1 diff";
+  document.getElementById("mac-tbody").innerHTML = mrows.map(r => {
+    const url = "https://github.com/" + encodeURI(r.repo);
+    const ek = r.entryKey && r.entryKey !== "Resources/app.asar" ? r.entryKey.replace("Resources/", "") + " only" : (r.hasKey ? "key" : "no-key");
+    const hm = r.hashMatch === true ? '<span class="badge b-good">YES</span>' : (r.hashMatch === false ? '<span class="badge b-bad">NO</span>' : '<span class="badge b-na">—</span>');
+    const cve = r.cve ? '<span class="badge b-bad">YES</span>' : '<span class="badge b-good">no</span>';
+    const ld = r.linuxDiff ? '<span class="badge b-warn">' + esc(r.linuxDiff) + '</span>' : '<span class="badge b-na">—</span>';
+    return '<tr>' +
+      '<td><a class="repo" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(r.repo) + '</a></td>' +
+      '<td>' + gradeBadge(r.grade) + '</td>' +
+      '<td>' + esc(r.tag) + '</td>' +
+      '<td>' + esc(r.electronVersion) + '</td>' +
+      '<td>' + cve + '</td>' +
+      '<td>' + fuseBadge("EnableEmbeddedAsarIntegrityValidation", r.asarInt) + '</td>' +
+      '<td>' + fuseBadge("OnlyLoadAppFromAsar", r.onlyAsar) + '</td>' +
+      '<td>' + esc(r.plistFmt) + ' (' + esc(ek) + ')</td>' +
+      '<td>' + hm + '</td>' +
+      '<td>' + ld + '</td>' +
+      '</tr>';
+  }).join("");
+}
+
 renderSummary();
 renderTable();
+renderMacTable();
 </script>
 </body>
 </html>
@@ -478,16 +562,20 @@ renderTable();
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json-in", default="docs/electron_scorecard_2026-12-23.json")
+    ap.add_argument("--macos-json-in", default="docs/macos_integrity_2026-12.json")
     ap.add_argument("--csv-out", default="docs/electron_scorecard_2026-12-23.csv")
     ap.add_argument("--site-dir", default="docs/site")
     args = ap.parse_args()
 
     scorecard = json.load(open(args.json_in, "r", encoding="utf-8"))
+    mac_audit = json.load(open(args.macos_json_in, "r", encoding="utf-8")) if os.path.isfile(args.macos_json_in) else None
     build_csv(scorecard.get("results", []), args.csv_out)
-    build_html(scorecard, os.path.join(args.site_dir, "index.html"))
+    build_html(scorecard, os.path.join(args.site_dir, "index.html"), mac_audit=mac_audit)
     shutil.copy2(args.json_in, os.path.join(args.site_dir, os.path.basename(args.json_in)))
     shutil.copy2(args.csv_out, os.path.join(args.site_dir, os.path.basename(args.csv_out)))
-    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps)")
+    if mac_audit is not None:
+        shutil.copy2(args.macos_json_in, os.path.join(args.site_dir, os.path.basename(args.macos_json_in)))
+    print(f"wrote {args.csv_out} and {args.site_dir}/index.html ({len(scorecard.get('results', []))} apps, {len((mac_audit or {}).get('results') or [])} macOS)")
     return 0
 
 
