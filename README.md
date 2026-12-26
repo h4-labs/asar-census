@@ -4,6 +4,8 @@
 
 Checks packaged Electron binaries (PE, ELF, Mach-O, AppImage) and `resources/app.asar` archives offline — without launching Electron, extracting files to disk, or installing Node.js.
 
+> **Unified 2-layer scanning:** Need Layer-1 Electron binary fuse/signing checks combined with Layer-2 `app.asar`/JS AST analysis, SBOMs (CycloneDX 1.7 / SPDX 2.3), SARIF 2.1.0, `--baseline` CI gating, and `.bundletrace.yaml` policy controls in one Rust binary? See [`h4-labs/bundletrace`](https://github.com/h4-labs/bundletrace).
+
 ![asar-census demo terminal output](docs/demo-cli.svg)
 
 ## What It Checks
