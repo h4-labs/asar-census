@@ -2,6 +2,18 @@
 
 All notable changes to `asar-census` are documented here.
 
+## [0.4.0] - 2026-12-27
+
+### Added
+- Offline macOS Mach-O `LC_CODE_SIGNATURE`, Hardened Runtime, entitlements, and nested Helper `.app` signature checks (`SIGN-MAC-004`) plus Windows PE Authenticode verification (`internal/signing`).
+- 44-app 3-OS (Linux/macOS/Windows) Electron Fuse parity audit, 46-app macOS `Info.plist` & codesign audit, 44-app Windows PE Authenticode audit, and 133-build scorecard summary banner on the static explorer.
+- Cross-dataset SHA-256 overlap verification and `3-OS` pass-rate checks in CI.
+- `action-gh-release` pin upgraded to `v3.1.0` and GitHub Actions dependencies updated.
+
+### Fixed
+- Prevented `uint64` slice wraparound in fat64/Mach-O/PE bounds checks and bounded fat Mach-O signature slices.
+- Preserved `N/A` fuse slots in site/docs/action reporting, verified PE certificate directories, enforced strict XML plist parsing, and fixed Vesktop/Heroic entitlement reporting.
+
 ## [0.3.0] - 2026-12-25
 
 ### Added

@@ -82,7 +82,7 @@ asar-census census /path/to/Applications
 
 ```yaml
 - uses: actions/checkout@v4
-- uses: h4-labs/asar-census@v0.3.0
+- uses: h4-labs/asar-census@v0.4.0
   with:
     path: "./dist/MyApp"
     format: sarif
